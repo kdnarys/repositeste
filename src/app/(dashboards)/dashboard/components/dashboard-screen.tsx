@@ -1,3 +1,4 @@
+// src/app/(dashboards)/dashboard/components/dashboard-screen.tsx
 "use client";
 
 import Link from "next/link";
@@ -15,7 +16,7 @@ function formatCurrency(value: number) {
 }
 
 export function DashboardScreen() {
-    const { resumo } = useDashboardResumo();
+    const { resumo, loading } = useDashboardResumo();
 
     return (
         <div className="space-y-8 p-8">
@@ -26,7 +27,7 @@ export function DashboardScreen() {
                     <p className="text-muted-foreground">Visão geral do seu negócio</p>
                 </div>
 
-                {/* IMPORTANTE: agora rota de novo contrato é /novo-contrato, não /dashboard/novo-contrato */}
+                {/* rota de novo contrato é /novo-contrato */}
                 <Link href="/novo-contrato">
                     <Button size="lg" className="flex h-12 items-center rounded-2xl px-6">
                         <svg
@@ -49,6 +50,7 @@ export function DashboardScreen() {
 
             {/* Stats Grid */}
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+                {/* Total do mês */}
                 <Card className="transition-shadow shadow-sm hover:shadow-md">
                     <CardHeader className="flex flex-row items-center justify-between pb-2">
                         <CardTitle className="text-sm font-medium text-muted-foreground">
@@ -72,12 +74,13 @@ export function DashboardScreen() {
                     </CardHeader>
                     <CardContent>
                         <div className="text-3xl font-bold text-foreground">
-                            {resumo.totalContratosMes}
+                            {loading ? "..." : resumo.totalContratosMes}
                         </div>
                         <p className="mt-1 text-sm text-muted-foreground">contratos</p>
                     </CardContent>
                 </Card>
 
+                {/* Pendentes */}
                 <Card className="transition-shadow shadow-sm hover:shadow-md">
                     <CardHeader className="flex flex-row items-center justify-between pb-2">
                         <CardTitle className="text-sm font-medium text-muted-foreground">
@@ -101,7 +104,7 @@ export function DashboardScreen() {
                     </CardHeader>
                     <CardContent>
                         <div className="text-3xl font-bold text-foreground">
-                            {resumo.pendentes}
+                            {loading ? "..." : resumo.pendentes}
                         </div>
                         <p className="mt-1 text-sm text-muted-foreground">
                             aguardando confirmação
@@ -109,6 +112,7 @@ export function DashboardScreen() {
                     </CardContent>
                 </Card>
 
+                {/* Pagos */}
                 <Card className="transition-shadow shadow-sm hover:shadow-md">
                     <CardHeader className="flex flex-row items-center justify-between pb-2">
                         <CardTitle className="text-sm font-medium text-muted-foreground">
@@ -132,7 +136,7 @@ export function DashboardScreen() {
                     </CardHeader>
                     <CardContent>
                         <div className="text-3xl font-bold text-foreground">
-                            {resumo.pagos}
+                            {loading ? "..." : resumo.pagos}
                         </div>
                         <p className="mt-1 text-sm text-muted-foreground">
                             contratos quitados
@@ -140,6 +144,7 @@ export function DashboardScreen() {
                     </CardContent>
                 </Card>
 
+                {/* A receber */}
                 <Card className="transition-shadow shadow-sm hover:shadow-md">
                     <CardHeader className="flex flex-row items-center justify-between pb-2">
                         <CardTitle className="text-sm font-medium text-muted-foreground">
@@ -163,7 +168,7 @@ export function DashboardScreen() {
                     </CardHeader>
                     <CardContent>
                         <div className="text-3xl font-bold text-foreground">
-                            {formatCurrency(resumo.aReceber)}
+                            {loading ? "..." : formatCurrency(resumo.aReceber)}
                         </div>
                         <p className="mt-1 text-sm text-muted-foreground">valor pendente</p>
                     </CardContent>
@@ -178,48 +183,58 @@ export function DashboardScreen() {
                     </CardTitle>
                 </CardHeader>
                 <CardContent>
-                    <div className="space-y-4">
-                        {resumo.proximasEntregas.map((entrega) => (
-                            <div
-                                key={entrega.id}
-                                className="flex items-center justify-between rounded-2xl bg-muted/30 p-4 transition-colors hover:bg-muted/50"
-                            >
-                                <div className="flex items-center gap-4">
-                                    <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-2xl bg-primary/10">
-                                        <svg
-                                            className="h-6 w-6 text-primary"
-                                            fill="none"
-                                            viewBox="0 0 24 24"
-                                            stroke="currentColor"
-                                        >
-                                            <path
-                                                strokeLinecap="round"
-                                                strokeLinejoin="round"
-                                                strokeWidth={2}
-                                                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                                            />
-                                        </svg>
+                    {loading ? (
+                        <p className="text-sm text-muted-foreground">
+                            Carregando próximas entregas...
+                        </p>
+                    ) : resumo.proximasEntregas.length === 0 ? (
+                        <p className="text-sm text-muted-foreground">
+                            Nenhuma entrega agendada.
+                        </p>
+                    ) : (
+                        <div className="space-y-4">
+                            {resumo.proximasEntregas.map((entrega) => (
+                                <div
+                                    key={entrega.id}
+                                    className="flex items-center justify-between rounded-2xl bg-muted/30 p-4 transition-colors hover:bg-muted/50"
+                                >
+                                    <div className="flex items-center gap-4">
+                                        <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-2xl bg-primary/10">
+                                            <svg
+                                                className="h-6 w-6 text-primary"
+                                                fill="none"
+                                                viewBox="0 0 24 24"
+                                                stroke="currentColor"
+                                            >
+                                                <path
+                                                    strokeLinecap="round"
+                                                    strokeLinejoin="round"
+                                                    strokeWidth={2}
+                                                    d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+                                                />
+                                            </svg>
+                                        </div>
+                                        <div>
+                                            <p className="font-semibold text-foreground">
+                                                {entrega.cliente}
+                                            </p>
+                                            <p className="text-sm text-muted-foreground">
+                                                {entrega.itens}
+                                            </p>
+                                        </div>
                                     </div>
-                                    <div>
+                                    <div className="text-right">
                                         <p className="font-semibold text-foreground">
-                                            {entrega.cliente}
+                                            {entrega.data}
                                         </p>
                                         <p className="text-sm text-muted-foreground">
-                                            {entrega.itens}
+                                            {formatCurrency(entrega.valor)}
                                         </p>
                                     </div>
                                 </div>
-                                <div className="text-right">
-                                    <p className="font-semibold text-foreground">
-                                        {entrega.data}
-                                    </p>
-                                    <p className="text-sm text-muted-foreground">
-                                        {formatCurrency(entrega.valor)}
-                                    </p>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
+                            ))}
+                        </div>
+                    )}
                 </CardContent>
             </Card>
         </div>
