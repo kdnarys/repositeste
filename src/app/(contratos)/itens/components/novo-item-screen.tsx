@@ -2,61 +2,65 @@
 "use client";
 
 import { useState } from "react";
-
-import { createItem } from "@/services/rental-items";
 import { ItemForm } from "./item-form";
+import { useItens } from "../hooks/use-itens";
 
 export function NovoItemScreen() {
+    const { create, creating } = useItens();
     const [name, setName] = useState("");
     const [description, setDescription] = useState("");
-    const [price, setPrice] = useState<number | "">("");
+    const [dailyPrice, setDailyPrice] = useState<number | "">("");
+    const [weeklyPrice, setWeeklyPrice] = useState<number | "">("");
+    const [monthlyPrice, setMonthlyPrice] = useState<number | "">("");
     const [icon, setIcon] = useState("");
-    const [saving, setSaving] = useState(false);
 
     const handleClear = () => {
         setName("");
         setDescription("");
-        setPrice("");
+        setDailyPrice("");
+        setWeeklyPrice("");
+        setMonthlyPrice("");
         setIcon("");
     };
 
-    const handleCreate = () => {
-        const priceNum = Number(price) || 0;
+    const handleCreate = async () => {
+        const diariaNum = Number(dailyPrice) || 0;
+        const semanalNum = weeklyPrice === "" ? undefined : Number(weeklyPrice);
+        const mensalNum = monthlyPrice === "" ? undefined : Number(monthlyPrice);
 
         if (!name.trim()) {
             alert("Nome é obrigatório.");
             return;
         }
 
-        if (priceNum <= 0) {
-            alert("Preço deve ser maior que zero.");
+        if (diariaNum <= 0) {
+            alert("Valor da diária deve ser maior que zero.");
             return;
         }
 
-        setSaving(true);
-
         try {
-            const item = createItem({
-                name: name.trim(),
-                price: priceNum,
-                icon: icon.trim() || undefined,
-                // se depois quiser usar description no service, é só passar aqui também
-            });
+            const payload = {
+                descricao: name.trim(),
+                valorDiaria: diariaNum,
+                valorSemanal: semanalNum,
+                valorMensal: mensalNum,
+                ativo: true,
+            };
 
-            alert(`Item criado: ${item.name} (id: ${item.id})`);
+            const created = await create(payload);
+
+            alert(`Item criado: ${created.descricao} (id: ${created.id})`);
             handleClear();
         } catch (e) {
-            console.error(e);
-            alert("Erro ao criar item. Ver console.");
-        } finally {
-            setSaving(false);
+            console.error("Erro ao salvar item", e);
+            alert("Erro ao salvar item. Veja o console.");
         }
     };
 
     return (
         <div className="p-8 space-y-6">
             <div>
-                <h1 className="mb-2 text-3xl font-bold">Novo Item de Locação (Mock)</h1>
+                <h1 className="mb-2 text-3xl font-bold">Novo Item de Locação</h1>
                 <p className="text-muted-foreground">
                     Cadastre itens que poderão ser usados na montagem dos contratos de
                     locação.
@@ -66,12 +70,15 @@ export function NovoItemScreen() {
             <ItemForm
                 name={name}
                 description={description}
-                price={price}
-                icon={icon}
-                saving={saving}
+                dailyPrice={dailyPrice}
+                weeklyPrice={weeklyPrice}
+                monthlyPrice={monthlyPrice}
+                saving={creating}
                 onChangeName={setName}
                 onChangeDescription={setDescription}
-                onChangePrice={setPrice}
+                onChangeDailyPrice={setDailyPrice}
+                onChangeWeeklyPrice={setWeeklyPrice}
+                onChangeMonthlyPrice={setMonthlyPrice}
                 onChangeIcon={setIcon}
                 onSubmit={handleCreate}
                 onClear={handleClear}

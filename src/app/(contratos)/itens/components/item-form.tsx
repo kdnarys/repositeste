@@ -10,12 +10,15 @@ import { Textarea } from "@/components/ui/textarea";
 type ItemFormProps = {
     name: string;
     description: string;
-    price: number | "";
-    icon: string;
+    dailyPrice: number | "";
+    weeklyPrice: number | "";
+    monthlyPrice: number | "";
     saving: boolean;
     onChangeName: (value: string) => void;
     onChangeDescription: (value: string) => void;
-    onChangePrice: (value: number | "") => void;
+    onChangeDailyPrice: (value: number | "") => void;
+    onChangeWeeklyPrice: (value: number | "") => void;
+    onChangeMonthlyPrice: (value: number | "") => void;
     onChangeIcon: (value: string) => void;
     onSubmit: () => void;
     onClear: () => void;
@@ -24,12 +27,15 @@ type ItemFormProps = {
 export function ItemForm({
     name,
     description,
-    price,
-    icon,
+    dailyPrice,
+    weeklyPrice,
+    monthlyPrice,
     saving,
     onChangeName,
     onChangeDescription,
-    onChangePrice,
+    onChangeDailyPrice,
+    onChangeWeeklyPrice,
+    onChangeMonthlyPrice,
     onChangeIcon,
     onSubmit,
     onClear,
@@ -44,12 +50,12 @@ export function ItemForm({
                 <CardContent>
                     <div className="grid gap-4">
                         <div>
-                            <Label htmlFor="item-name">Nome</Label>
+                            <Label htmlFor="item-name">Nome do item *</Label>
                             <Input
                                 id="item-name"
                                 value={name}
-                                onChange={(e) => onChangeName(e.target.value)}
-                                placeholder="Ex: Mesa dobrável"
+                                onChange={e => onChangeName(e.target.value)}
+                                placeholder="Ex: Cadeira de plástico"
                                 className="h-12 rounded-2xl"
                             />
                         </div>
@@ -59,38 +65,75 @@ export function ItemForm({
                             <Textarea
                                 id="item-desc"
                                 value={description}
-                                onChange={(e) => onChangeDescription(e.target.value)}
+                                onChange={e => onChangeDescription(e.target.value)}
                                 placeholder="Opcional: descrição curta do item"
                                 className="min-h-[80px] rounded-2xl"
                             />
                         </div>
 
-                        <div className="grid grid-cols-2 gap-4">
+                        <div className="grid gap-4 md:grid-cols-3">
                             <div>
-                                <Label htmlFor="item-price">Preço (R$)</Label>
+                                <Label htmlFor="item-price-daily">Valor diária (R$)</Label>
                                 <Input
-                                    id="item-price"
+                                    id="item-price-daily"
                                     type="number"
-                                    value={price === "" ? "" : String(price)}
-                                    onChange={(e) =>
-                                        onChangePrice(
-                                            e.target.value === "" ? "" : Number(e.target.value)
+                                    value={dailyPrice === "" ? "" : String(dailyPrice)}
+                                    onChange={e =>
+                                        onChangeDailyPrice(
+                                            e.target.value === "" ? "" : Number(e.target.value),
                                         )
                                     }
-                                    placeholder="Ex: 50"
+                                    placeholder="Ex: 15,00"
                                     className="h-12 rounded-2xl"
                                 />
                             </div>
 
+                            <div>
+                                <Label htmlFor="item-price-weekly">Valor semanal (R$)</Label>
+                                <Input
+                                    id="item-price-weekly"
+                                    type="number"
+                                    value={weeklyPrice === "" ? "" : String(weeklyPrice)}
+                                    onChange={e =>
+                                        onChangeWeeklyPrice(
+                                            e.target.value === "" ? "" : Number(e.target.value),
+                                        )
+                                    }
+                                    placeholder="Ex: 70,00"
+                                    className="h-12 rounded-2xl"
+                                />
+                            </div>
 
+                            <div>
+                                <Label htmlFor="item-price-monthly">Valor mensal (R$)</Label>
+                                <Input
+                                    id="item-price-monthly"
+                                    type="number"
+                                    value={monthlyPrice === "" ? "" : String(monthlyPrice)}
+                                    onChange={e =>
+                                        onChangeMonthlyPrice(
+                                            e.target.value === "" ? "" : Number(e.target.value),
+                                        )
+                                    }
+                                    placeholder="Ex: 200,00"
+                                    className="h-12 rounded-2xl"
+                                />
+                            </div>
                         </div>
+
+
 
                         <div className="flex gap-3 pt-2">
                             <Button onClick={onSubmit} disabled={saving}>
                                 {saving ? "Salvando..." : "Criar item"}
                             </Button>
 
-                            <Button variant="outline" type="button" onClick={onClear}>
+                            <Button
+                                variant="outline"
+                                type="button"
+                                onClick={onClear}
+                                disabled={saving}
+                            >
                                 Limpar
                             </Button>
                         </div>
@@ -99,9 +142,9 @@ export function ItemForm({
             </Card>
 
             <p className="text-sm text-muted-foreground">
-                Este formulário salva o item no <code>localStorage</code> (mock). Depois
-                você pode consumir os itens em <code>novo-contrato</code> lendo o mesmo
-                storage ou usando a função <code>listItems()</code> do serviço.
+                Este formulário cria itens diretamente na API (<code>g_itens</code>).
+                Depois vamos usar esses itens na tela de <code>novo-contrato</code> para
+                montar as locações.
             </p>
         </div>
     );
