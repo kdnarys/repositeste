@@ -63,6 +63,25 @@ const menuItems = [
         ),
     },
     {
+        name: "Clientes",
+        href: "/clientes",
+        icon: (
+            <svg
+                className="h-6 w-6"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+            >
+                <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M17 20h5v-1a4 4 0 00-4-4h-1m-4-9a4 4 0 110 8 4 4 0 010-8zm-6 9a4 4 0 00-4 4v1h5"
+                />
+            </svg>
+        ),
+    },
+    {
         name: "Itens",
         href: "/itens",
         icon: (
@@ -148,14 +167,14 @@ export function Sidebar() {
                                 "group relative flex flex-col items-center justify-center gap-1.5 rounded-3xl px-2 py-4 transition-all",
                                 isActive
                                     ? "bg-accent text-accent-foreground shadow-sm"
-                                    : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                                    : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
                             )}
                             title={item.name}
                         >
                             <div
                                 className={cn(
                                     "transition-transform group-hover:scale-110",
-                                    isActive && "text-accent-foreground"
+                                    isActive && "text-accent-foreground",
                                 )}
                             >
                                 {item.icon}
