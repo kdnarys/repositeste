@@ -83,7 +83,7 @@ const menuItems = [
     },
     {
         name: "Configurações",
-        href: "/dashboard/configuracoes",
+        href: "/configuracoes",
         icon: (
             <svg
                 className="h-6 w-6"
