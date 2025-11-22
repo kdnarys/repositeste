@@ -1,7 +1,6 @@
-// src/services/clientes.ts
 import { Api } from "@/services/api";
 
-// Estrutura vinda do backend
+// ... (Tipos anteriores mantidos: ClienteApi, Cliente, CreateClientePayload) ...
 type ClienteApi = {
     id: number;
     nome: string;
@@ -17,7 +16,6 @@ type ClienteApi = {
     } | null;
 };
 
-// Modelo que o front vai usar
 export type Cliente = {
     id: number;
     nome: string;
@@ -33,7 +31,6 @@ export type Cliente = {
     bairroDescricao?: string;
 };
 
-// Payload de criação vindo do form
 export type CreateClientePayload = {
     nome: string;
     telefone?: string;
@@ -49,28 +46,17 @@ function formatCpf(cpf?: string | null): string | undefined {
     if (!cpf) return undefined;
     const numbers = cpf.replace(/\D/g, "").padStart(11, "0").slice(0, 11);
     if (numbers.length !== 11) return cpf;
-    return numbers.replace(
-        /(\d{3})(\d{3})(\d{3})(\d{2})/,
-        "$1.$2.$3-$4"
-    );
+    return numbers.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4");
 }
 
 function formatPhone(phone?: string | null): string | undefined {
     if (!phone) return undefined;
     const numbers = phone.replace(/\D/g, "").slice(0, 11);
     if (numbers.length < 10) return phone;
-
     if (numbers.length === 10) {
-        return numbers.replace(
-            /(\d{2})(\d{4})(\d{4})/,
-            "($1) $2-$3"
-        );
+        return numbers.replace(/(\d{2})(\d{4})(\d{4})/, "($1) $2-$3");
     }
-
-    return numbers.replace(
-        /(\d{2})(\d{5})(\d{4})/,
-        "($1) $2-$3"
-    );
+    return numbers.replace(/(\d{2})(\d{5})(\d{4})/, "($1) $2-$3");
 }
 
 function mapApiToCliente(api: ClienteApi): Cliente {
@@ -90,24 +76,16 @@ function mapApiToCliente(api: ClienteApi): Cliente {
     };
 }
 
-// GET /g_clientes
+// GET
 export async function fetchClientes(): Promise<Cliente[]> {
     const { data } = await Api.get("/g_clientes");
-
-    // estrutura: { status, message, data: { pagy, items: [...] } }
     const items: ClienteApi[] = data?.data?.items ?? data?.items ?? [];
-
     return items.map(mapApiToCliente);
 }
 
-// POST /g_clientes
-export async function createCliente(
-    payload: CreateClientePayload
-): Promise<Cliente> {
-    // Por enquanto, se não tiver bairro selecionado,
-    // vamos mandar 1 só pra API aceitar.
+// POST
+export async function createCliente(payload: CreateClientePayload): Promise<Cliente> {
     const bairroId = payload.g_bairro_id ?? 1;
-
     try {
         const { data } = await Api.post("/g_clientes", {
             g_cliente: {
@@ -121,14 +99,20 @@ export async function createCliente(
                 g_bairro_id: bairroId,
             },
         });
-
-        const created: ClienteApi =
-            data?.data ?? data?.g_cliente ?? data;
-
+        const created: ClienteApi = data?.data ?? data?.g_cliente ?? data;
         return mapApiToCliente(created);
     } catch (err: any) {
-        // LOGA PRA VER O MOTIVO DO 422
         console.error("Erro ao criar cliente", err?.response?.data ?? err);
+        throw err;
+    }
+}
+
+// DELETE (NOVO)
+export async function deleteCliente(id: number): Promise<void> {
+    try {
+        await Api.delete(`/g_clientes/${id}`);
+    } catch (err: any) {
+        console.error("Erro ao deletar cliente", err?.response?.data ?? err);
         throw err;
     }
 }

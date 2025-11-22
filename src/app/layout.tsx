@@ -6,6 +6,7 @@ import { Poppins } from 'next/font/google';
 
 import { AuthProvider } from '@/components/auth/auth-provider';
 import { ProtectedLayout } from '@/components/protected-layout';
+import { ReactQueryProvider } from '@/components/react-query-provider';
 
 const poppins = Poppins({
   variable: '--font-poppins',
@@ -26,7 +27,9 @@ export default function RootLayout({
     <html lang="pt-BR">
       <body className={poppins.variable}>
         <AuthProvider>
-          <ProtectedLayout>{children}</ProtectedLayout>
+          <ReactQueryProvider>
+            <ProtectedLayout>{children}</ProtectedLayout>
+          </ReactQueryProvider>
         </AuthProvider>
       </body>
     </html>
