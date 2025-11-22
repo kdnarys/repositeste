@@ -1,37 +1,32 @@
-"use client";
+// src/app/(contratos)/contratos/hooks/use-contratos-lista.ts
+'use client';
 
-import { useMemo } from "react";
+import { useEffect, useState } from 'react';
 import {
-    contratosMock,
-    type StatusPagamento,
-} from "@/app/(contratos)/contratos/contratos-mock";
+    fetchContratosLista,
+    type ContratoListItem,
+} from '@/services/contratos';
 
-export type ContratoResumo = {
-    id: number;
-    cliente: string;
-    entrega: string;
-    total: number;
-    pagamento: string;
-    status: StatusPagamento;
-};
+export function useContratosLista() {
+    const [contratos, setContratos] = useState<ContratoListItem[]>([]);
+    const [loading, setLoading] = useState(false);
 
-type UseContratosListaResult = {
-    contratos: ContratoResumo[];
-};
+    useEffect(() => {
+        const carregar = async () => {
+            try {
+                setLoading(true);
+                const lista = await fetchContratosLista();
+                setContratos(lista);
+            } catch (err) {
+                console.error('Erro ao buscar contratos', err);
+                // aqui depois dá pra plugar o toastError
+            } finally {
+                setLoading(false);
+            }
+        };
 
-export function useContratosLista(): UseContratosListaResult {
-    const contratos = useMemo<ContratoResumo[]>(
-        () =>
-            contratosMock.map((c) => ({
-                id: c.id,
-                cliente: c.cliente.nomeCompleto,
-                entrega: c.datas.entrega,
-                total: c.total,
-                pagamento: c.pagamento.forma,
-                status: c.pagamento.status,
-            })),
-        []
-    );
+        void carregar();
+    }, []);
 
-    return { contratos };
+    return { contratos, loading };
 }

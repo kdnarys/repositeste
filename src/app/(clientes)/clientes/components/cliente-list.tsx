@@ -21,10 +21,7 @@ export function ClienteList({ clientes, loading }: Props) {
         <Card className="shadow-sm">
             <CardHeader>
                 <CardTitle>Clientes Cadastrados</CardTitle>
-                <CardDescription>
-                    Lista vinda da API <code>/g_clientes</code>. Novos cadastros
-                    aparecem automaticamente aqui.
-                </CardDescription>
+
             </CardHeader>
             <CardContent>
                 {loading ? (

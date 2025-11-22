@@ -141,11 +141,7 @@ export function ItemForm({
                 </CardContent>
             </Card>
 
-            <p className="text-sm text-muted-foreground">
-                Este formulário cria itens diretamente na API (<code>g_itens</code>).
-                Depois vamos usar esses itens na tela de <code>novo-contrato</code> para
-                montar as locações.
-            </p>
+
         </div>
     );
 }
