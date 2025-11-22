@@ -1,13 +1,17 @@
 // src/app/(contratos)/novo-contrato/components/gera-contrato.tsx
 'use client';
 
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 
 import type { Cliente } from '@/services/clientes';
 import type { ItemLocacao } from '../hook/use-Itens-locacao';
 import type { DadosPagamento } from './form-pagamento';
 import { createContrato } from '@/services/contratos';
+
+// ✅ seus helpers SweetAlert2
+import { useToast } from '@/hooks/use-toast';
+import ConfirmDialog from '@/components/sweetalert2/confirm-dialog';
 
 type Props = {
     cliente: Cliente;
@@ -25,95 +29,139 @@ export function BotaoGerarContrato({
     total,
 }: Props) {
     const [loading, setLoading] = useState(false);
+    const [showConfirm, setShowConfirm] = useState(false);
 
-    const handleGerarContrato = async () => {
-        if (!cliente?.id) {
-            alert('Selecione um cliente antes de gerar o contrato.');
-            return;
-        }
+    const { toastSuccess, toastError, toastWarning } = useToast();
 
-        // validações básicas de datas (campo obrigatório pro contrato)
-        if (!pagamento.dataEntrega || !pagamento.dataDevolucao) {
-            alert('Informe data de entrega e data de devolução.');
-            return;
-        }
-
-        // validações básicas de forma/status (se o backend exigir)
-        if (!pagamento.formaPagamentoId || !pagamento.statusPagamentoId) {
-            alert('Selecione forma de pagamento e status do pagamento.');
-            return;
-        }
-
-        // monta itens selecionados (somente com quantidade > 0)
-        const itensSelecionados = itens
+    const montarItensSelecionados = useCallback(() => {
+        return itens
             .map(it => {
                 const qtd = quantidades[it.id] ?? 0;
                 if (qtd <= 0) return null;
 
                 return {
-                    g_item_id: Number(it.id), // id real do item na API
+                    g_item_id: Number(it.id), // id REAL do item (já vem da API, vou ajustar no screen)
                     quantidade: qtd,
                 };
             })
             .filter(
                 (x): x is { g_item_id: number; quantidade: number } => x !== null,
             );
+    }, [itens, quantidades]);
 
-        if (!itensSelecionados.length) {
-            alert('Selecione pelo menos 1 item com quantidade maior que 0.');
-            return;
+    const validarAntes = useCallback(() => {
+        if (!cliente?.id) {
+            toastWarning({
+                title: 'Selecione um cliente antes de gerar o contrato.',
+                position: 'center',
+            });
+            return false;
         }
+
+        if (!pagamento.dataEntrega || !pagamento.dataDevolucao) {
+            toastWarning({
+                title: 'Informe data de entrega e data de devolução.',
+                position: 'center',
+            });
+            return false;
+        }
+
+        if (!pagamento.formaPagamentoId || !pagamento.statusPagamentoId) {
+            toastWarning({
+                title: 'Selecione forma de pagamento e status do pagamento.',
+                position: 'center',
+            });
+            return false;
+        }
+
+        const itensSelecionados = montarItensSelecionados();
+        if (!itensSelecionados.length) {
+            toastWarning({
+                title: 'Selecione pelo menos 1 item com quantidade maior que 0.',
+                position: 'center',
+            });
+            return false;
+        }
+
+        return true;
+    }, [cliente?.id, pagamento, montarItensSelecionados, toastWarning]);
+
+    // chamado quando CONFIRMA no SweetAlert (ConfirmDialog)
+    const handleConfirmGerar = useCallback(async () => {
+        const itensSelecionados = montarItensSelecionados();
 
         try {
             setLoading(true);
 
-            // só pra depurar caso ainda venha 422
-            console.log('Payload contrato ->', {
-                g_cliente_id: Number(cliente.id),
-                g_status_pagamento_id: pagamento.statusPagamentoId,
-                g_forma_pagamento_id: pagamento.formaPagamentoId,
-                data_entrega: pagamento.dataEntrega,
-                data_devolucao: pagamento.dataDevolucao,
-                observacoes: pagamento.observacoes,
-                itens: itensSelecionados,
-            });
-
             const contratoCriado = await createContrato({
                 g_cliente_id: Number(cliente.id),
-                g_status_pagamento_id: pagamento.statusPagamentoId,
-                g_forma_pagamento_id: pagamento.formaPagamentoId,
+                g_status_pagamento_id: pagamento.statusPagamentoId!,
+                g_forma_pagamento_id: pagamento.formaPagamentoId!,
                 data_entrega: pagamento.dataEntrega!,
                 data_devolucao: pagamento.dataDevolucao!,
                 observacoes: pagamento.observacoes,
                 itens: itensSelecionados,
             });
 
-            console.log('Contrato criado na API:', contratoCriado);
-            alert(
-                `Contrato #${contratoCriado.id} criado com sucesso para ${contratoCriado.g_cliente.nome}.\nValor total (mock): R$ ${total.toFixed(
+            toastSuccess({
+                title: `Contrato #${contratoCriado.id} criado com sucesso para ${contratoCriado.g_cliente.nome}. Valor total : R$ ${total.toFixed(
                     2,
                 )}`,
-            );
+                position: 'top-end',
+                timer: 4000,
+            });
 
-            // aqui no futuro:
-            // - redirecionar pra /contratos/:id
-            // - limpar estado da tela, etc.
+            // aqui no futuro: redirect / limpar estado / etc
         } catch (err) {
             console.error('Erro ao criar contrato', err);
-            alert('Erro ao criar contrato. Veja o console para detalhes.');
+            toastError({
+                title: 'Erro ao criar contrato. Veja o console para detalhes.',
+                position: 'top-end',
+            });
         } finally {
             setLoading(false);
+            setShowConfirm(false);
         }
+    }, [
+        cliente.id,
+        pagamento,
+        montarItensSelecionados,
+        total,
+        toastSuccess,
+        toastError,
+    ]);
+
+    // clique no botão principal → valida e abre o SweetAlert de confirmação
+    const handleClick = () => {
+        if (!validarAntes()) return;
+        setShowConfirm(true);
     };
 
     return (
-        <Button
-            type="button"
-            onClick={handleGerarContrato}
-            disabled={loading}
-            className="mt-2"
-        >
-            {loading ? 'Salvando contrato...' : 'Gerar contrato na API'}
-        </Button>
+        <>
+            {/* SweetAlert2 de confirmação central (modal cheio) */}
+            <ConfirmDialog
+                open={showConfirm}
+                title="Gerar contrato?"
+                text="Confirma a criação deste contrato de locação com os dados informados?"
+                icon="question"
+                confirmButtonText={loading ? 'Salvando...' : 'Sim, gerar contrato'}
+                cancelButtonText="Cancelar"
+                confirmButtonColor="#2B77C0"
+                cancelButtonColor="#C62E2E"
+                onConfirm={handleConfirmGerar}
+                onCancel={() => setShowConfirm(false)}
+                isPending={loading}
+            />
+
+            <Button
+                type="button"
+                onClick={handleClick}
+                disabled={loading}
+                className="mt-2"
+            >
+                {loading ? 'Salvando contrato...' : 'Gerar contrato na API'}
+            </Button>
+        </>
     );
 }
