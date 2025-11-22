@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import {
     contratosMock,
     type StatusPagamento,
-} from "@/app/(dashboards)/dashboard/contratos/contratos-mock";
+} from "@/app/(contratos)/contratos/contratos-mock";
 
 export type ContratoResumo = {
     id: number;

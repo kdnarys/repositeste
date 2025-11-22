@@ -1,15 +1,20 @@
-"use client"
+"use client";
 
-import Link from "next/link"
-import { usePathname } from "next/navigation"
-import { cn } from "@/lib/utils"
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { cn } from "@/lib/utils";
 
 const menuItems = [
     {
         name: "Dashboard",
         href: "/dashboard",
         icon: (
-            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg
+                className="h-6 w-6"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+            >
                 <path
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -20,24 +25,15 @@ const menuItems = [
         ),
     },
     {
-        name: "Novo Contrato",
-        href: "/dashboard/novo-contrato",
-        icon: (
-            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                />
-            </svg>
-        ),
-    },
-    {
         name: "Contratos",
-        href: "/dashboard/contratos",
+        href: "/contratos",
         icon: (
-            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg
+                className="h-6 w-6"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+            >
                 <path
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -48,33 +44,86 @@ const menuItems = [
         ),
     },
     {
+        name: "Novo Contrato",
+        href: "/novo-contrato",
+        icon: (
+            <svg
+                className="h-6 w-6"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+            >
+                <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                />
+            </svg>
+        ),
+    },
+    {
+        name: "Itens",
+        href: "/itens",
+        icon: (
+            <svg
+                className="h-6 w-6"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+            >
+                <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M4 6h16M4 12h16M4 18h7"
+                />
+            </svg>
+        ),
+    },
+    {
         name: "Configurações",
         href: "/dashboard/configuracoes",
         icon: (
-            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg
+                className="h-6 w-6"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+            >
                 <path
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     strokeWidth={2}
                     d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
                 />
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                />
             </svg>
         ),
     },
-]
+];
 
 export function Sidebar() {
-    const pathname = usePathname()
+    const pathname = usePathname();
 
     return (
-        <aside className="w-24 bg-sidebar border-r border-sidebar-border flex flex-col items-center py-8 gap-2">
+        <aside className="flex w-24 flex-col items-center gap-2 border-r border-sidebar-border bg-sidebar py-8">
             {/* Logo */}
             <Link
                 href="/dashboard"
-                className="w-14 h-14 rounded-3xl bg-accent/10 flex items-center justify-center mb-8 hover:bg-accent/20 transition-colors"
+                className="mb-8 flex h-14 w-14 items-center justify-center rounded-3xl bg-accent/10 transition-colors hover:bg-accent/20"
             >
-                <svg className="w-7 h-7 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg
+                    className="h-7 w-7 text-accent"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                >
                     <path
                         strokeLinecap="round"
                         strokeLinejoin="round"
@@ -85,37 +134,50 @@ export function Sidebar() {
             </Link>
 
             {/* Menu Items */}
-            <nav className="flex-1 flex flex-col gap-2 w-full px-4">
+            <nav className="flex w-full flex-1 flex-col gap-2 px-4">
                 {menuItems.map((item) => {
-                    const isActive = pathname === item.href
+                    const isActive =
+                        pathname === item.href ||
+                        (item.href !== "/dashboard" && pathname.startsWith(item.href));
+
                     return (
                         <Link
                             key={item.href}
                             href={item.href}
                             className={cn(
-                                "flex flex-col items-center justify-center gap-1.5 py-4 px-2 rounded-3xl transition-all group relative",
+                                "group relative flex flex-col items-center justify-center gap-1.5 rounded-3xl px-2 py-4 transition-all",
                                 isActive
                                     ? "bg-accent text-accent-foreground shadow-sm"
-                                    : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+                                    : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
                             )}
                             title={item.name}
                         >
-                            <div className={cn("transition-transform group-hover:scale-110", isActive && "text-accent-foreground")}>
+                            <div
+                                className={cn(
+                                    "transition-transform group-hover:scale-110",
+                                    isActive && "text-accent-foreground"
+                                )}
+                            >
                                 {item.icon}
                             </div>
                             <span className="sr-only">{item.name}</span>
                         </Link>
-                    )
+                    );
                 })}
             </nav>
 
             {/* Logout */}
             <Link
                 href="/login"
-                className="w-14 h-14 rounded-3xl flex items-center justify-center text-sidebar-foreground hover:bg-destructive/10 hover:text-destructive transition-colors"
+                className="flex h-14 w-14 items-center justify-center rounded-3xl text-sidebar-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
                 title="Sair"
             >
-                <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg
+                    className="h-6 w-6"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                >
                     <path
                         strokeLinecap="round"
                         strokeLinejoin="round"
@@ -125,5 +187,5 @@ export function Sidebar() {
                 </svg>
             </Link>
         </aside>
-    )
+    );
 }

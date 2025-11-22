@@ -1,8 +1,6 @@
-// src/app/(dashboards)/dashboard/contratos/[id]/page.tsx
-
 import {
     contratosMock,
-} from "@/app/(dashboards)/dashboard/contratos/contratos-mock";
+} from "@/app/(contratos)/contratos/contratos-mock";
 import { ContratoDetalheScreen } from "../components/contrato-detalhe-screen";
 
 type RouteParams = {
