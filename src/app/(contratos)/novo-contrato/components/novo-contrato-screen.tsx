@@ -22,10 +22,7 @@ import {
 import { ListaItens } from './listar-itens';
 import { ResumoTotal } from './resumo-total';
 import { useItensLocacao, type ItemLocacao } from '../hook/use-Itens-locacao';
-import {
-    FormularioPagamento,
-    type DadosPagamento,
-} from './form-pagamento';
+import { FormularioPagamento, type DadosPagamento } from './form-pagamento';
 import { BotaoGerarContrato } from './gera-contrato';
 
 import { useClientes } from '@/app/(clientes)/clientes/hooks/use-clientes';
@@ -51,21 +48,16 @@ export function NovoContratoScreen() {
     const itensBase: ItemLocacao[] = useMemo(
         () =>
             itensApi.map(it => ({
-                id: String(it.id),          // <- ID REAL DO BACKEND
+                id: String(it.id), // ID real do backend
                 nome: it.descricao,
                 preco: it.valorDiaria ?? 0,
-                icone: '🪑',
+                // icone removido para não usar emoji / ícone fora do Hugeicons
             })),
         [itensApi],
     );
 
-    const {
-        itens,
-        quantidades,
-        total,
-        removerItem,
-        atualizarQuantidade,
-    } = useItensLocacao(itensBase);   // ✅ usa itensBase aqui
+    const { itens, quantidades, total, removerItem, atualizarQuantidade } =
+        useItensLocacao(itensBase);
 
     return (
         <div className="space-y-8 p-8">
@@ -94,20 +86,14 @@ export function NovoContratoScreen() {
                                 Cliente
                             </Label>
 
-                            <Select
-                                value={clienteId}
-                                onValueChange={setClienteId}
-                            >
+                            <Select value={clienteId} onValueChange={setClienteId}>
                                 <SelectTrigger className="h-12 w-full rounded-2xl">
                                     <SelectValue placeholder="Selecione um cliente..." />
                                 </SelectTrigger>
 
                                 <SelectContent>
                                     {clientes.map(c => (
-                                        <SelectItem
-                                            key={c.id}
-                                            value={String(c.id)}
-                                        >
+                                        <SelectItem key={c.id} value={String(c.id)}>
                                             {c.nome} {c.telefone ? `- (${c.telefone})` : ''}
                                         </SelectItem>
                                     ))}

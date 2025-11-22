@@ -1,17 +1,32 @@
 "use client";
 
-export function ResumoTotal({ total }: { total: number }) {
+import { HugeiconsIcon } from "@hugeicons/react";
+import { PurseIcon } from "@hugeicons/core-free-icons"; // <- daqui vem o ícone
+
+type ResumoTotalProps = {
+    total: number;
+};
+
+export function ResumoTotal({ total }: ResumoTotalProps) {
+    const valorFormatado = total.toLocaleString("pt-BR", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+    });
+
     return (
-        <div className="mt-8 p-6 rounded-3xl bg-accent/10 border-2 border-accent/20">
-            <div className="flex items-center gap-3">
-                <div className="w-14 h-14 rounded-2xl bg-accent/20 flex items-center justify-center">
-                    <span className="text-3xl">💰</span>
+        <div className="mt-8 rounded-3xl border border-accent/20 bg-accent/5 px-5 py-4 shadow-sm backdrop-blur-sm">
+            <div className="flex items-center gap-4">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-accent/15">
+                    <HugeiconsIcon icon={PurseIcon} className="h-6 w-6 text-accent" />
                 </div>
-                <div>
-                    <p className="text-sm text-muted-foreground font-medium">
-                        Valor Total da Locação
+
+                <div className="space-y-1">
+                    <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                        Valor total da locação
                     </p>
-                    <p className="text-3xl font-bold">R$ {total},00</p>
+                    <p className="text-2xl font-semibold leading-tight text-foreground">
+                        R$ {valorFormatado}
+                    </p>
                 </div>
             </div>
         </div>
