@@ -1,6 +1,7 @@
-"use client";
+// src/app/(contratos)/novo-contrato/components/novo-contrato-screen.tsx
+'use client';
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from 'react';
 
 import {
     Card,
@@ -8,47 +9,75 @@ import {
     CardDescription,
     CardHeader,
     CardTitle,
-} from "@/components/ui/card";
-import { Label } from "@/components/ui/label";
+} from '@/components/ui/card';
+import { Label } from '@/components/ui/label';
 import {
     Select,
     SelectContent,
     SelectItem,
     SelectTrigger,
     SelectValue,
-} from "@/components/ui/select";
+} from '@/components/ui/select';
 
-import { FormCriarItem } from "./form-criar-item";
-import { ListaItens } from "./listar-itens";
-import { ResumoTotal } from "./resumo-total";
-import { useItensLocacao } from "../hook/use-Itens-locacao";
+import { ListaItens } from './listar-itens';
+import { ResumoTotal } from './resumo-total';
+import { useItensLocacao, type ItemLocacao } from '../hook/use-Itens-locacao';
 import {
     FormularioPagamento,
     type DadosPagamento,
-} from "./form-pagamento";
-import { BotaoGerarContrato } from "./gera-contrato";
+} from './form-pagamento';
+import { BotaoGerarContrato } from './gera-contrato';
 
+// clientes – ainda mock, depois você liga na API
 import {
     clientesMock,
     type Cliente,
-} from "@/app/(clientes)/clientes/clientes-mock";
+} from '@/app/(clientes)/clientes/clientes-mock';
+
+// itens reais da API /g_itens
+import { useItens } from '@/app/(contratos)/itens/hooks/use-itens';
 
 export function NovoContratoScreen() {
+    const [clienteId, setClienteId] = useState<string>('');
+    const [dadosPagamento, setDadosPagamento] = useState<DadosPagamento>({});
+
+    // --------- ITENS DA API ----------
+    const { itens: itensApi, loading: loadingItensApi } = useItens();
+
+    // mapeia o modelo da API para o modelo de locação
+    const itensBase: ItemLocacao[] = useMemo(
+        () =>
+            itensApi.map(it => ({
+                id: String(it.id),
+                nome: it.descricao,
+                preco: it.valorDiaria ?? 0,
+                icone: '🪑',
+            })),
+        [itensApi],
+    );
+
     const {
         itens,
         quantidades,
         total,
-        criarItem,
+        criarItem,          // ainda usamos para semear a lista a partir da API
         removerItem,
         atualizarQuantidade,
-        restaurarPadrao,
     } = useItensLocacao();
 
-    const [clienteId, setClienteId] = useState<string>("");
-    const [dadosPagamento, setDadosPagamento] = useState<DadosPagamento>({});
+    // quando os itens da API chegarem, popula a lista de locação
+    // apenas se ainda não houver itens (evita duplicar ao trocar de aba, etc.)
+    useEffect(() => {
+        if (itensBase.length && itens.length === 0) {
+            itensBase.forEach(it => {
+                criarItem({ nome: it.nome, preco: it.preco, icone: it.icone });
+            });
+        }
+    }, [itensBase, itens, criarItem]);
 
+    // --------- CLIENTE ----------
     const clienteSelecionado: Cliente | null = useMemo(
-        () => clientesMock.find((c) => c.id === clienteId) ?? null,
+        () => clientesMock.find(c => c.id === clienteId) ?? null,
         [clienteId],
     );
 
@@ -83,9 +112,9 @@ export function NovoContratoScreen() {
                                 </SelectTrigger>
 
                                 <SelectContent>
-                                    {clientesMock.map((c) => (
+                                    {clientesMock.map(c => (
                                         <SelectItem key={c.id} value={c.id}>
-                                            {c.nome} {c.telefone ? `- (${c.telefone})` : ""}
+                                            {c.nome} {c.telefone ? `- (${c.telefone})` : ''}
                                         </SelectItem>
                                     ))}
                                 </SelectContent>
@@ -97,24 +126,28 @@ export function NovoContratoScreen() {
                                 <p className="font-semibold text-foreground">
                                     {clienteSelecionado.nome}
                                 </p>
+
                                 {clienteSelecionado.cpf && (
                                     <p className="text-muted-foreground">
                                         CPF: {clienteSelecionado.cpf}
                                     </p>
                                 )}
+
                                 {clienteSelecionado.telefone && (
                                     <p className="text-muted-foreground">
                                         Telefone: {clienteSelecionado.telefone}
                                     </p>
                                 )}
+
                                 {clienteSelecionado.endereco && (
                                     <p className="text-muted-foreground">
                                         Endereço: {clienteSelecionado.endereco}
-                                        {clienteSelecionado.bairro
-                                            ? ` - ${clienteSelecionado.bairro}`
-                                            : ""}
+                                        {clienteSelecionado.bairroDescricao
+                                            ? ` - ${clienteSelecionado.bairroDescricao}`
+                                            : ''}
                                     </p>
                                 )}
+
                                 {clienteSelecionado.localEntrega && (
                                     <p className="text-muted-foreground">
                                         Local de Entrega: {clienteSelecionado.localEntrega}
@@ -126,19 +159,18 @@ export function NovoContratoScreen() {
                 </CardContent>
             </Card>
 
-            {/* Itens da locação */}
+            {/* Itens da locação – APENAS itens da API + seleção/quantidade */}
             <Card className="shadow-sm">
                 <CardHeader>
                     <CardTitle>Itens da Locação</CardTitle>
-                    <CardDescription>Gerencie, crie e selecione itens</CardDescription>
+                    <CardDescription>
+                        {loadingItensApi
+                            ? 'Carregando itens cadastrados na API...'
+                            : 'Selecione a quantidade de cada item para este contrato.'}
+                    </CardDescription>
                 </CardHeader>
 
-                <CardContent>
-                    <FormCriarItem
-                        onCriar={criarItem}
-                        onRestaurarPadrao={restaurarPadrao}
-                    />
-
+                <CardContent className="space-y-6">
                     <ListaItens
                         itens={itens}
                         quantidades={quantidades}
