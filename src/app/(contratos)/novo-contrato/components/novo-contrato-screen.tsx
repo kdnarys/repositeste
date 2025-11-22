@@ -1,7 +1,7 @@
 // src/app/(contratos)/novo-contrato/components/novo-contrato-screen.tsx
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import {
     Card,
@@ -28,27 +28,30 @@ import {
 } from './form-pagamento';
 import { BotaoGerarContrato } from './gera-contrato';
 
-// clientes – ainda mock, depois você liga na API
-import {
-    clientesMock,
-    type Cliente,
-} from '@/app/(clientes)/clientes/clientes-mock';
+import { useClientes } from '@/app/(clientes)/clientes/hooks/use-clientes';
+import type { Cliente } from '@/services/clientes';
 
-// itens reais da API /g_itens
 import { useItens } from '@/app/(contratos)/itens/hooks/use-itens';
 
 export function NovoContratoScreen() {
     const [clienteId, setClienteId] = useState<string>('');
     const [dadosPagamento, setDadosPagamento] = useState<DadosPagamento>({});
 
-    // --------- ITENS DA API ----------
+    // CLIENTES (API)
+    const { clientes, loadingList: loadingClientes } = useClientes();
+
+    const clienteSelecionado: Cliente | null = useMemo(
+        () => clientes.find(c => String(c.id) === clienteId) ?? null,
+        [clientes, clienteId],
+    );
+
+    // ITENS (API)
     const { itens: itensApi, loading: loadingItensApi } = useItens();
 
-    // mapeia o modelo da API para o modelo de locação
     const itensBase: ItemLocacao[] = useMemo(
         () =>
             itensApi.map(it => ({
-                id: String(it.id),
+                id: String(it.id),          // <- ID REAL DO BACKEND
                 nome: it.descricao,
                 preco: it.valorDiaria ?? 0,
                 icone: '🪑',
@@ -60,26 +63,9 @@ export function NovoContratoScreen() {
         itens,
         quantidades,
         total,
-        criarItem,          // ainda usamos para semear a lista a partir da API
         removerItem,
         atualizarQuantidade,
-    } = useItensLocacao();
-
-    // quando os itens da API chegarem, popula a lista de locação
-    // apenas se ainda não houver itens (evita duplicar ao trocar de aba, etc.)
-    useEffect(() => {
-        if (itensBase.length && itens.length === 0) {
-            itensBase.forEach(it => {
-                criarItem({ nome: it.nome, preco: it.preco, icone: it.icone });
-            });
-        }
-    }, [itensBase, itens, criarItem]);
-
-    // --------- CLIENTE ----------
-    const clienteSelecionado: Cliente | null = useMemo(
-        () => clientesMock.find(c => c.id === clienteId) ?? null,
-        [clienteId],
-    );
+    } = useItensLocacao(itensBase);   // ✅ usa itensBase aqui
 
     return (
         <div className="space-y-8 p-8">
@@ -87,7 +73,7 @@ export function NovoContratoScreen() {
             <div>
                 <h1 className="mb-2 text-4xl font-bold">Novo Contrato de Locação</h1>
                 <p className="text-muted-foreground">
-                    Selecione um cliente, escolha os itens e gere um contrato mock
+                    Selecione um cliente, escolha os itens e gere um contrato
                 </p>
             </div>
 
@@ -96,7 +82,9 @@ export function NovoContratoScreen() {
                 <CardHeader>
                     <CardTitle>Cliente</CardTitle>
                     <CardDescription>
-                        Selecione um cliente já cadastrado para vincular ao contrato.
+                        {loadingClientes
+                            ? 'Carregando clientes...'
+                            : 'Selecione um cliente já cadastrado para vincular ao contrato.'}
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -106,14 +94,20 @@ export function NovoContratoScreen() {
                                 Cliente
                             </Label>
 
-                            <Select value={clienteId} onValueChange={setClienteId}>
+                            <Select
+                                value={clienteId}
+                                onValueChange={setClienteId}
+                            >
                                 <SelectTrigger className="h-12 w-full rounded-2xl">
                                     <SelectValue placeholder="Selecione um cliente..." />
                                 </SelectTrigger>
 
                                 <SelectContent>
-                                    {clientesMock.map(c => (
-                                        <SelectItem key={c.id} value={c.id}>
+                                    {clientes.map(c => (
+                                        <SelectItem
+                                            key={c.id}
+                                            value={String(c.id)}
+                                        >
                                             {c.nome} {c.telefone ? `- (${c.telefone})` : ''}
                                         </SelectItem>
                                     ))}
@@ -139,12 +133,9 @@ export function NovoContratoScreen() {
                                     </p>
                                 )}
 
-                                {clienteSelecionado.endereco && (
+                                {clienteSelecionado.enderecoResidencial && (
                                     <p className="text-muted-foreground">
-                                        Endereço: {clienteSelecionado.endereco}
-                                        {clienteSelecionado.bairroDescricao
-                                            ? ` - ${clienteSelecionado.bairroDescricao}`
-                                            : ''}
+                                        Endereço: {clienteSelecionado.enderecoResidencial}
                                     </p>
                                 )}
 
@@ -159,7 +150,7 @@ export function NovoContratoScreen() {
                 </CardContent>
             </Card>
 
-            {/* Itens da locação – APENAS itens da API + seleção/quantidade */}
+            {/* Itens da locação */}
             <Card className="shadow-sm">
                 <CardHeader>
                     <CardTitle>Itens da Locação</CardTitle>
