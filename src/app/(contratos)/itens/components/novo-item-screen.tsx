@@ -1,12 +1,23 @@
-// src/app/(contratos)/itens/components/novo-item-screen.tsx
 "use client";
 
 import { useState } from "react";
 import { ItemForm } from "./item-form";
 import { useItens } from "../hooks/use-itens";
 
+// Componentes Visuais Padronizados
+import { HeaderGlobal } from "@/components/header-global";
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from "@/components/ui/card";
+
 export function NovoItemScreen() {
     const { create, creating } = useItens();
+
+    // States
     const [name, setName] = useState("");
     const [description, setDescription] = useState("");
     const [dailyPrice, setDailyPrice] = useState<number | "">("");
@@ -58,31 +69,38 @@ export function NovoItemScreen() {
     };
 
     return (
-        <div className="p-8 space-y-6">
-            <div>
-                <h1 className="mb-2 text-3xl font-bold">Novo Item de Locação</h1>
-                <p className="text-muted-foreground">
-                    Cadastre itens que poderão ser usados na montagem dos contratos de
-                    locação.
-                </p>
-            </div>
+        <div className="space-y-8 p-8">
+            {/* Header Global */}
+            <HeaderGlobal title="Cadastro de Itens" />
 
-            <ItemForm
-                name={name}
-                description={description}
-                dailyPrice={dailyPrice}
-                weeklyPrice={weeklyPrice}
-                monthlyPrice={monthlyPrice}
-                saving={creating}
-                onChangeName={setName}
-                onChangeDescription={setDescription}
-                onChangeDailyPrice={setDailyPrice}
-                onChangeWeeklyPrice={setWeeklyPrice}
-                onChangeMonthlyPrice={setMonthlyPrice}
-                onChangeIcon={setIcon}
-                onSubmit={handleCreate}
-                onClear={handleClear}
-            />
+            {/* Card Principal */}
+            <Card className="shadow-sm border-slate-200/60">
+                <CardHeader>
+                    <CardTitle>Novo Item de Locação</CardTitle>
+                    <CardDescription>
+                        Preencha os dados para adicionar um novo equipamento ou serviço ao catálogo disponível para contratos.
+                    </CardDescription>
+                </CardHeader>
+
+                <CardContent>
+                    <ItemForm
+                        name={name}
+                        description={description}
+                        dailyPrice={dailyPrice}
+                        weeklyPrice={weeklyPrice}
+                        monthlyPrice={monthlyPrice}
+                        saving={creating}
+                        onChangeName={setName}
+                        onChangeDescription={setDescription}
+                        onChangeDailyPrice={setDailyPrice}
+                        onChangeWeeklyPrice={setWeeklyPrice}
+                        onChangeMonthlyPrice={setMonthlyPrice}
+                        onChangeIcon={setIcon}
+                        onSubmit={handleCreate}
+                        onClear={handleClear}
+                    />
+                </CardContent>
+            </Card>
         </div>
     );
 }

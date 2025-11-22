@@ -1,7 +1,6 @@
-// src/app/(contratos)/novo-contrato/components/novo-contrato-screen.tsx
-'use client';
+"use client";
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState } from "react";
 
 import {
     Card,
@@ -9,37 +8,42 @@ import {
     CardDescription,
     CardHeader,
     CardTitle,
-} from '@/components/ui/card';
-import { Label } from '@/components/ui/label';
+} from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
 import {
     Select,
     SelectContent,
     SelectItem,
     SelectTrigger,
     SelectValue,
-} from '@/components/ui/select';
+} from "@/components/ui/select";
 
-import { ListaItens } from './listar-itens';
-import { ResumoTotal } from './resumo-total';
-import { useItensLocacao, type ItemLocacao } from '../hook/use-Itens-locacao';
-import { FormularioPagamento, type DadosPagamento } from './form-pagamento';
-import { BotaoGerarContrato } from './gera-contrato';
+// Imports dos componentes locais (assumindo que estão na mesma pasta ou ajustados)
+import { ListaItens } from "./listar-itens";
+import { ResumoTotal } from "./resumo-total";
+import { useItensLocacao, type ItemLocacao } from "../hook/use-Itens-locacao";
+import { FormularioPagamento, type DadosPagamento } from "./form-pagamento";
+import { BotaoGerarContrato } from "./gera-contrato";
 
-import { useClientes } from '@/app/(clientes)/clientes/hooks/use-clientes';
-import type { Cliente } from '@/services/clientes';
+// Hooks e Tipos
+import { useClientes } from "@/app/(clientes)/clientes/hooks/use-clientes";
+import type { Cliente } from "@/services/clientes";
+import { useItens } from "@/app/(contratos)/itens/hooks/use-itens";
 
-import { useItens } from '@/app/(contratos)/itens/hooks/use-itens';
+// Novos Componentes Padronizados
+import { HeaderGlobal } from "@/components/header-global";
+import { ClienteResumoModal } from "@/app/(contratos)/novo-contrato/components/cliente-resumo-modal";
 
 export function NovoContratoScreen() {
-    const [clienteId, setClienteId] = useState<string>('');
+    const [clienteId, setClienteId] = useState<string>("");
     const [dadosPagamento, setDadosPagamento] = useState<DadosPagamento>({});
 
     // CLIENTES (API)
     const { clientes, loadingList: loadingClientes } = useClientes();
 
     const clienteSelecionado: Cliente | null = useMemo(
-        () => clientes.find(c => String(c.id) === clienteId) ?? null,
-        [clientes, clienteId],
+        () => clientes.find((c) => String(c.id) === clienteId) ?? null,
+        [clientes, clienteId]
     );
 
     // ITENS (API)
@@ -47,13 +51,12 @@ export function NovoContratoScreen() {
 
     const itensBase: ItemLocacao[] = useMemo(
         () =>
-            itensApi.map(it => ({
-                id: String(it.id), // ID real do backend
+            itensApi.map((it) => ({
+                id: String(it.id),
                 nome: it.descricao,
                 preco: it.valorDiaria ?? 0,
-                // icone removido para não usar emoji / ícone fora do Hugeicons
             })),
-        [itensApi],
+        [itensApi]
     );
 
     const { itens, quantidades, total, removerItem, atualizarQuantidade } =
@@ -61,13 +64,8 @@ export function NovoContratoScreen() {
 
     return (
         <div className="space-y-8 p-8">
-            {/* Header */}
-            <div>
-                <h1 className="mb-2 text-4xl font-bold">Novo Contrato de Locação</h1>
-                <p className="text-muted-foreground">
-                    Selecione um cliente, escolha os itens e gere um contrato
-                </p>
-            </div>
+            {/* Header Global Padronizado */}
+            <HeaderGlobal title="Novo Contrato de Locação" />
 
             {/* Seleção de Cliente */}
             <Card className="shadow-sm">
@@ -75,8 +73,8 @@ export function NovoContratoScreen() {
                     <CardTitle>Cliente</CardTitle>
                     <CardDescription>
                         {loadingClientes
-                            ? 'Carregando clientes...'
-                            : 'Selecione um cliente já cadastrado para vincular ao contrato.'}
+                            ? "Carregando clientes..."
+                            : "Selecione um cliente já cadastrado para vincular ao contrato."}
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -87,51 +85,24 @@ export function NovoContratoScreen() {
                             </Label>
 
                             <Select value={clienteId} onValueChange={setClienteId}>
-                                <SelectTrigger className="h-12 w-full rounded-2xl">
+                                <SelectTrigger className="h-12 w-full rounded-xl bg-background">
                                     <SelectValue placeholder="Selecione um cliente..." />
                                 </SelectTrigger>
 
                                 <SelectContent>
-                                    {clientes.map(c => (
+                                    {clientes.map((c) => (
                                         <SelectItem key={c.id} value={String(c.id)}>
-                                            {c.nome} {c.telefone ? `- (${c.telefone})` : ''}
+                                            {c.nome} {c.telefone ? `- (${c.telefone})` : ""}
                                         </SelectItem>
                                     ))}
                                 </SelectContent>
                             </Select>
                         </div>
 
-                        {clienteSelecionado && (
-                            <div className="rounded-2xl border bg-muted/40 p-4 text-sm">
-                                <p className="font-semibold text-foreground">
-                                    {clienteSelecionado.nome}
-                                </p>
-
-                                {clienteSelecionado.cpf && (
-                                    <p className="text-muted-foreground">
-                                        CPF: {clienteSelecionado.cpf}
-                                    </p>
-                                )}
-
-                                {clienteSelecionado.telefone && (
-                                    <p className="text-muted-foreground">
-                                        Telefone: {clienteSelecionado.telefone}
-                                    </p>
-                                )}
-
-                                {clienteSelecionado.enderecoResidencial && (
-                                    <p className="text-muted-foreground">
-                                        Endereço: {clienteSelecionado.enderecoResidencial}
-                                    </p>
-                                )}
-
-                                {clienteSelecionado.localEntrega && (
-                                    <p className="text-muted-foreground">
-                                        Local de Entrega: {clienteSelecionado.localEntrega}
-                                    </p>
-                                )}
-                            </div>
-                        )}
+                        {/* Resumo + modal de cliente */}
+                        <div className="flex items-end">
+                            <ClienteResumoModal cliente={clienteSelecionado} />
+                        </div>
                     </div>
                 </CardContent>
             </Card>
@@ -142,8 +113,8 @@ export function NovoContratoScreen() {
                     <CardTitle>Itens da Locação</CardTitle>
                     <CardDescription>
                         {loadingItensApi
-                            ? 'Carregando itens cadastrados na API...'
-                            : 'Selecione a quantidade de cada item para este contrato.'}
+                            ? "Carregando itens cadastrados na API..."
+                            : "Selecione a quantidade de cada item para este contrato."}
                     </CardDescription>
                 </CardHeader>
 
@@ -174,7 +145,7 @@ export function NovoContratoScreen() {
                         onChange={setDadosPagamento}
                     />
 
-                    <div className="mt-4">
+                    <div className="mt-6 flex justify-end">
                         {clienteSelecionado ? (
                             <BotaoGerarContrato
                                 cliente={clienteSelecionado}
@@ -184,8 +155,8 @@ export function NovoContratoScreen() {
                                 total={total}
                             />
                         ) : (
-                            <p className="text-sm text-muted-foreground">
-                                Selecione um cliente para gerar o contrato.
+                            <p className="text-sm text-muted-foreground bg-muted/50 px-4 py-2 rounded-lg">
+                                Selecione um cliente para habilitar a geração do contrato.
                             </p>
                         )}
                     </div>

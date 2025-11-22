@@ -1,181 +1,162 @@
-// src/app/(contratos)/contratos/components/contratos-list-screen.tsx
 'use client';
 
 import Link from 'next/link';
+import { Search, FileText, Calendar, DollarSign, CheckCircle2, Clock, AlertCircle } from 'lucide-react';
+import { HugeiconsIcon } from "@hugeicons/react";
+import { PurseIcon } from "@hugeicons/core-free-icons";
 
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { HeaderGlobal } from "@/components/header-global";
 
 import { useContratosLista } from '../hooks/use-contratos-lista';
+import { cn } from '@/lib/utils';
+
+// Helper para status visual
+const getStatusColor = (status: string) => {
+    switch (status) {
+        case 'pago': return 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200 border-emerald-200';
+        case 'pendente': return 'bg-amber-100 text-amber-700 hover:bg-amber-200 border-amber-200';
+        default: return 'bg-slate-100 text-slate-700 hover:bg-slate-200 border-slate-200';
+    }
+};
+
+const getStatusIcon = (status: string) => {
+    switch (status) {
+        case 'pago': return <CheckCircle2 className="w-3.5 h-3.5" />;
+        case 'pendente': return <Clock className="w-3.5 h-3.5" />;
+        default: return <AlertCircle className="w-3.5 h-3.5" />;
+    }
+};
 
 export function ContratosListScreen() {
     const { contratos, loading } = useContratosLista();
 
     return (
         <div className="space-y-8 p-8">
-            {/* Header */}
-            <div className="flex items-center justify-between">
-                <div>
-                    <h1 className="mb-2 text-4xl font-bold text-foreground">Contratos</h1>
-                    <p className="text-muted-foreground">
-                        Gerencie todos os contratos de locação
-                    </p>
+            {/* Header Global Padronizado */}
+            <HeaderGlobal title="Gestão de Contratos">
+                <div className="flex items-center gap-3">
+                    <div className="relative w-64 hidden sm:block">
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                        <Input
+                            placeholder="Buscar contrato..."
+                            className="pl-9 h-10 rounded-xl bg-white/50 border-slate-200 focus:bg-white transition-all"
+                        />
+                    </div>
+                    <Link href="/novo-contrato">
+                        <Button className="h-10 rounded-xl px-4 gap-2 font-semibold shadow-sm hover:shadow transition-all">
+                            <HugeiconsIcon icon={PurseIcon} className="h-5 w-5 text-primary-foreground" />
+                            Novo Contrato
+                        </Button>
+                    </Link>
                 </div>
-                <Link href="/novo-contrato">
-                    <Button size="lg" className="flex h-12 items-center rounded-2xl px-6">
-                        <svg
-                            className="mr-2 h-5 w-5"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                        >
-                            <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M12 4v16m8-8H4"
-                            />
-                        </svg>
-                        Novo Contrato
+            </HeaderGlobal>
+
+            {/* Área de Filtros Rápidos */}
+            <div className="flex items-center gap-2 overflow-x-auto pb-2">
+                {['Todos', 'Pagos', 'Pendentes', 'Cancelados'].map((filter) => (
+                    <Button
+                        key={filter}
+                        variant="outline"
+                        size="sm"
+                        className="rounded-full border-slate-200 hover:bg-slate-100 hover:text-slate-900 px-4 h-8 text-xs font-medium transition-all active:scale-95"
+                    >
+                        {filter}
                     </Button>
-                </Link>
+                ))}
             </div>
 
-            {/* Filters (visual) */}
-            <div className="flex gap-3">
-                <Button variant="outline" className="rounded-2xl bg-transparent">
-                    Todos
-                </Button>
-                <Button variant="outline" className="rounded-2xl bg-transparent">
-                    Pagos
-                </Button>
-                <Button variant="outline" className="rounded-2xl bg-transparent">
-                    Pendentes
-                </Button>
-            </div>
-
-            {/* Lista */}
+            {/* Lista de Contratos */}
             <div className="space-y-4">
                 {loading && (
-                    <p className="text-sm text-muted-foreground">
-                        Carregando contratos...
-                    </p>
+                    <div className="py-12 text-center">
+                        <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full mx-auto mb-4" />
+                        <p className="text-sm text-muted-foreground">Carregando contratos...</p>
+                    </div>
                 )}
 
                 {!loading && contratos.length === 0 && (
-                    <p className="text-sm text-muted-foreground">
-                        Nenhum contrato encontrado.
-                    </p>
+                    <div className="py-16 text-center bg-slate-50 rounded-3xl border border-dashed border-slate-200">
+                        <FileText className="w-12 h-12 text-slate-300 mx-auto mb-3" />
+                        <h3 className="text-lg font-semibold text-slate-700">Nenhum contrato encontrado</h3>
+                        <p className="text-sm text-slate-500 max-w-xs mx-auto mt-1">
+                            Você ainda não possui contratos cadastrados ou nenhum corresponde à busca.
+                        </p>
+                    </div>
                 )}
 
-                {!loading &&
-                    contratos.map(contrato => (
-                        <Card
-                            key={contrato.id}
-                            className="transition-all shadow-sm hover:shadow-md"
-                        >
-                            <CardContent className="p-6">
-                                <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
-                                    <div className="flex flex-1 items-center gap-4">
-                                        <div className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-2xl bg-primary/10">
-                                            <svg
-                                                className="h-7 w-7 text-primary"
-                                                fill="none"
-                                                viewBox="0 0 24 24"
-                                                stroke="currentColor"
-                                            >
-                                                <path
-                                                    strokeLinecap="round"
-                                                    strokeLinejoin="round"
-                                                    strokeWidth={2}
-                                                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                                                />
-                                            </svg>
-                                        </div>
-                                        <div className="space-y-1">
-                                            <p className="text-lg font-semibold text-foreground">
+                {!loading && contratos.map(contrato => (
+                    <Card
+                        key={contrato.id}
+                        className="group transition-all duration-200 hover:shadow-md hover:border-primary/20 border-slate-200/60 bg-white"
+                    >
+                        <CardContent className="p-5">
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+
+                                {/* Info Principal */}
+                                <div className="flex items-start gap-4">
+                                    <div className="hidden sm:flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-slate-100 text-slate-500 group-hover:bg-primary/10 group-hover:text-primary transition-colors">
+                                        <FileText className="h-6 w-6" />
+                                    </div>
+                                    <div>
+                                        <div className="flex items-center gap-2 mb-1">
+                                            <h3 className="text-base font-bold text-slate-800 group-hover:text-primary transition-colors">
                                                 {contrato.cliente}
-                                            </p>
-                                            <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                                                <span className="flex items-center gap-1">
-                                                    <svg
-                                                        className="h-4 w-4"
-                                                        fill="none"
-                                                        viewBox="0 0 24 24"
-                                                        stroke="currentColor"
-                                                    >
-                                                        <path
-                                                            strokeLinecap="round"
-                                                            strokeLinejoin="round"
-                                                            strokeWidth={2}
-                                                            d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                                                        />
-                                                    </svg>
-                                                    {contrato.entrega}
-                                                </span>
-                                                <span>•</span>
-                                                <span>{contrato.pagamento}</span>
-                                            </div>
+                                            </h3>
+                                            <Badge variant="outline" className="text-[10px] h-5 px-1.5 rounded text-slate-400 font-normal border-slate-200">
+                                                #{contrato.id}
+                                            </Badge>
+                                        </div>
+                                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 font-medium">
+                                            <span className="flex items-center gap-1.5">
+                                                <Calendar className="h-3.5 w-3.5" />
+                                                {contrato.entrega}
+                                            </span>
+                                            <span className="hidden sm:inline text-slate-300">•</span>
+                                            <span className="flex items-center gap-1.5">
+                                                <DollarSign className="h-3.5 w-3.5" />
+                                                {contrato.pagamento}
+                                            </span>
                                         </div>
                                     </div>
+                                </div>
 
-                                    <div className="flex items-center gap-4">
-                                        <div className="text-right">
-                                            <p className="text-sm text-muted-foreground">Total</p>
-                                            <p className="text-xl font-bold text-foreground">
-                                                {contrato.total.toLocaleString('pt-BR', {
-                                                    style: 'currency',
-                                                    currency: 'BRL',
-                                                })}
-                                            </p>
-                                        </div>
+                                {/* Status e Ações */}
+                                <div className="flex items-center justify-between sm:justify-end gap-6 w-full sm:w-auto border-t sm:border-t-0 pt-4 sm:pt-0 mt-2 sm:mt-0">
+                                    <div className="text-right">
+                                        <p className="text-xs font-medium text-slate-400 uppercase tracking-wide mb-0.5">Valor Total</p>
+                                        <p className="text-lg font-bold text-slate-900">
+                                            {contrato.total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+                                        </p>
+                                    </div>
 
+                                    <div className="flex items-center gap-3">
                                         <Badge
-                                            variant={
-                                                contrato.status === 'pago' ? 'default' : 'secondary'
-                                            }
-                                            className="h-8 rounded-xl px-4"
+                                            variant="outline"
+                                            className={cn(
+                                                "h-8 px-3 rounded-lg gap-1.5 font-semibold transition-colors",
+                                                getStatusColor(contrato.status)
+                                            )}
                                         >
-                                            {contrato.status === 'pago'
-                                                ? 'Pago'
-                                                : contrato.status === 'pendente'
-                                                    ? 'Pendente'
-                                                    : contrato.status}
+                                            {getStatusIcon(contrato.status)}
+                                            <span className="capitalize">{contrato.status}</span>
                                         </Badge>
 
                                         <Link href={`/dashboard/contratos/${contrato.id}`}>
-                                            <Button
-                                                variant="outline"
-                                                size="icon"
-                                                className="h-10 w-10 rounded-xl bg-transparent"
-                                            >
-                                                <svg
-                                                    className="h-5 w-5"
-                                                    fill="none"
-                                                    viewBox="0 0 24 24"
-                                                    stroke="currentColor"
-                                                >
-                                                    <path
-                                                        strokeLinecap="round"
-                                                        strokeLinejoin="round"
-                                                        strokeWidth={2}
-                                                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                                                    />
-                                                    <path
-                                                        strokeLinecap="round"
-                                                        strokeLinejoin="round"
-                                                        strokeWidth={2}
-                                                        d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
-                                                    />
-                                                </svg>
+                                            <Button variant="ghost" size="icon" className="h-9 w-9 rounded-lg text-slate-400 hover:text-primary hover:bg-primary/5">
+                                                <span className="sr-only">Ver detalhes</span>
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-chevron-right"><path d="m9 18 6-6-6-6" /></svg>
                                             </Button>
                                         </Link>
                                     </div>
                                 </div>
-                            </CardContent>
-                        </Card>
-                    ))}
+                            </div>
+                        </CardContent>
+                    </Card>
+                ))}
             </div>
         </div>
     );
