@@ -1,39 +1,54 @@
-"use client"
+"use client";
 
-import type React from "react"
+import type React from "react";
+import { useState } from "react";
 
-import { useState } from "react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useAuth } from "@/components/auth/auth-provider";
 
 export function LoginForm() {
-    const [cpf, setCpf] = useState("")
-    const [password, setPassword] = useState("")
+    const { login } = useAuth();
 
-    const handleSubmit = (e: React.FormEvent) => {
-        e.preventDefault()
-        window.location.href = "/dashboard"
-    }
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");
 
-    const formatCPF = (value: string) => {
-        const numbers = value.replace(/\D/g, "")
-        if (numbers.length <= 11) {
-            return numbers
-                .replace(/(\d{3})(\d)/, "$1.$2")
-                .replace(/(\d{3})(\d)/, "$1.$2")
-                .replace(/(\d{3})(\d{1,2})/, "$1-$2")
-                .replace(/(-\d{2})\d+?$/, "$1")
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setError(null);
+        setLoading(true);
+
+        try {
+            await login({ email, password });
+            // redirecionamento fica por conta do AuthProvider (router.push('/dashboard') lá)
+        } catch (err: any) {
+            // tenta pegar mensagem da API, senão mostra erro genérico do Axios
+            const msg =
+                err?.response?.data?.message ||
+                err?.response?.data?.error ||
+                err?.message ||
+                "Erro ao realizar login. Tente novamente.";
+            setError(msg);
+        } finally {
+            setLoading(false);
         }
-        return cpf
-    }
+    };
 
     return (
         <div className="w-full max-w-md space-y-8">
-            {/* Logo placeholder */}
-            <div className="flex items-center gap-3 mb-8">
-                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#5D4E37] to-[#8D6E63] flex items-center justify-center">
-                    <svg className="w-7 h-7 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            {/* Logo / título – igual ao teu layout antigo */}
+            <div className="mb-8 flex items-center gap-3">
+                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#5D4E37] to-[#8D6E63]">
+                    <svg
+                        className="h-7 w-7 text-white"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                    >
                         <path
                             strokeLinecap="round"
                             strokeLinejoin="round"
@@ -49,29 +64,45 @@ export function LoginForm() {
             </div>
 
             <div className="space-y-3">
-                <h1 className="text-3xl font-bold text-[#37474F]">Bem-vindo ao Portal de Locações</h1>
-                <p className="text-[#78909C]">Acesse sua conta para continuar</p>
+                <h1 className="text-3xl font-bold text-[#37474F]">
+                    Bem-vindo ao Portal de Locações
+                </h1>
+                <p className="text-[#78909C]">
+                    Acesse sua conta para continuar
+                </p>
             </div>
+
+            {error && (
+                <div className="rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-600">
+                    {error}
+                </div>
+            )}
 
             <form onSubmit={handleSubmit} className="space-y-6">
                 <div className="space-y-2">
-                    <Label htmlFor="cpf" className="text-sm font-medium text-[#37474F]">
-                        CPF<span className="text-red-500">*</span>
+                    <Label
+                        htmlFor="email"
+                        className="text-sm font-medium text-[#37474F]"
+                    >
+                        E-mail<span className="text-red-500">*</span>
                     </Label>
                     <Input
-                        id="cpf"
-                        type="text"
-                        placeholder="000.000.000-00"
-                        value={cpf}
-                        onChange={(e) => setCpf(formatCPF(e.target.value))}
+                        id="email"
+                        type="email"
+                        placeholder="seuemail@exemplo.com"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
                         required
-                        className="h-12 rounded-xl bg-[#F5F5F5] border-0 placeholder:text-[#BDBDBD]"
-                        maxLength={14}
+                        autoComplete="email"
+                        className="h-12 rounded-xl border-0 bg-[#F5F5F5] placeholder:text-[#BDBDBD]"
                     />
                 </div>
 
                 <div className="space-y-2">
-                    <Label htmlFor="password" className="text-sm font-medium text-[#37474F]">
+                    <Label
+                        htmlFor="password"
+                        className="text-sm font-medium text-[#37474F]"
+                    >
                         Senha<span className="text-red-500">*</span>
                     </Label>
                     <Input
@@ -81,22 +112,27 @@ export function LoginForm() {
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         required
-                        className="h-12 rounded-xl bg-[#F5F5F5] border-0 placeholder:text-[#BDBDBD]"
+                        autoComplete="current-password"
+                        className="h-12 rounded-xl border-0 bg-[#F5F5F5] placeholder:text-[#BDBDBD]"
                     />
                     <div className="flex justify-end">
-                        <a href="#" className="text-sm text-[#78909C] hover:text-[#5D4E37] transition-colors">
+                        <button
+                            type="button"
+                            className="text-sm text-[#78909C] transition-colors hover:text-[#5D4E37]"
+                        >
                             Esqueci minha senha
-                        </a>
+                        </button>
                     </div>
                 </div>
 
                 <Button
                     type="submit"
-                    className="w-full h-12 rounded-xl text-base font-semibold bg-[#BDBDBD] hover:bg-[#9E9E9E] text-[#616161]"
+                    disabled={loading}
+                    className="h-12 w-full rounded-xl bg-[#BDBDBD] text-base font-semibold text-[#616161] hover:bg-[#9E9E9E] disabled:cursor-not-allowed disabled:opacity-70"
                 >
-                    Entrar
+                    {loading ? "Entrando..." : "Entrar"}
                 </Button>
             </form>
         </div>
-    )
+    );
 }

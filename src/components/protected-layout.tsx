@@ -1,28 +1,45 @@
 // src/components/protected-layout.tsx
-"use client";
+'use client';
 
-import { usePathname } from "next/navigation";
-import { Sidebar } from "@/components/sidebar";
+import { usePathname, useRouter } from 'next/navigation';
+import { useEffect } from 'react';
 
-const HIDE_SIDEBAR_ROUTES = ["/login"]; // adiciona outras se quiser
+import { Sidebar } from '@/components/sidebar';
+import { useAuth } from '@/components/auth/auth-provider';
 
-type Props = {
-    children: React.ReactNode;
-};
+const PUBLIC_ROUTES = ['/login', '/']; // homepage pode redirecionar depois
 
-export function ProtectedLayout({ children }: Props) {
-    const pathname = usePathname();
+export function ProtectedLayout({ children }: { children: React.ReactNode }) {
+    const { user, loading } = useAuth();
+    const pathname = usePathname() || '/';
+    const router = useRouter();
 
-    const hideSidebar = HIDE_SIDEBAR_ROUTES.some((p) => pathname.startsWith(p));
+    const isPublic = PUBLIC_ROUTES.includes(pathname);
 
-    if (hideSidebar) {
+    useEffect(() => {
+        if (loading) return;
+        if (!user && !isPublic) {
+            router.replace('/login');
+        }
+    }, [user, loading, isPublic, router]);
+
+    if (isPublic) {
         return <>{children}</>;
     }
+
+    if (loading) {
+        return (
+            <div className="flex h-screen items-center justify-center text-sm text-muted-foreground">
+                Carregando...
+            </div>
+        );
+    }
+    if (!user) return null;
 
     return (
         <div className="flex min-h-screen max-w-full overflow-x-hidden">
             <Sidebar />
-            <main className="min-w-0 flex-1">{children}</main>
+            <div className="min-w-0 flex-1">{children}</div>
         </div>
     );
 }

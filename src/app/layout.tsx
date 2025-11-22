@@ -1,17 +1,20 @@
-import "./globals.css";
-import type { Metadata } from "next";
-import { Poppins } from "next/font/google";
+// src/app/layout.tsx
+import './globals.css';
 
-import { ProtectedLayout } from "@/components/protected-layout";
+import type { Metadata } from 'next';
+import { Poppins } from 'next/font/google';
+
+import { AuthProvider } from '@/components/auth/auth-provider';
+import { ProtectedLayout } from '@/components/protected-layout';
 
 const poppins = Poppins({
-  variable: "--font-poppins",
-  weight: ["300", "400", "500", "600", "700"],
-  subsets: ["latin"],
+  variable: '--font-poppins',
+  subsets: ['latin'],
+  weight: ['300', '400', '500', '600', '700'],
 });
 
 export const metadata: Metadata = {
-  title: "Sistema de Locações",
+  title: 'Locações - Painel',
 };
 
 export default function RootLayout({
@@ -22,7 +25,9 @@ export default function RootLayout({
   return (
     <html lang="pt-BR">
       <body className={poppins.variable}>
-        <ProtectedLayout>{children}</ProtectedLayout>
+        <AuthProvider>
+          <ProtectedLayout>{children}</ProtectedLayout>
+        </AuthProvider>
       </body>
     </html>
   );
