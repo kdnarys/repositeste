@@ -65,8 +65,10 @@ export type CreateItemPayload = {
     ativo?: boolean;
 };
 
-export async function createItem(payload: CreateItemPayload): Promise<Item> {
-    const body = {
+export type UpdateItemPayload = CreateItemPayload;
+
+function buildBodyFromPayload(payload: CreateItemPayload | UpdateItemPayload) {
+    return {
         g_item: {
             descricao: payload.descricao,
             valor_diaria: payload.valorDiaria,
@@ -75,22 +77,43 @@ export async function createItem(payload: CreateItemPayload): Promise<Item> {
             ativo: payload.ativo ?? true,
         },
     };
+}
 
-    const { data } = await Api.post('/g_itens', body);
-
-    // aceita vários formatos de resposta:
-    // 1) { status, message, data: { g_item: {...} } }
-    // 2) { g_item: {...} }
-    // 3) { id, descricao, valor_diaria, ... } (objeto direto)
+function extractItemFromResponse(data: unknown): Item {
     const raw =
         (data as any)?.data?.g_item ??
         (data as any)?.g_item ??
         data;
 
     if (!raw || typeof raw !== 'object') {
-        console.error('Resposta inesperada ao criar item', data);
-        throw new Error('Resposta inesperada ao criar item');
+        console.error('Resposta inesperada da API de itens', data);
+        throw new Error('Resposta inesperada da API de itens');
     }
 
     return mapItemApiToItem(raw as ItemApi);
+}
+
+export async function createItem(payload: CreateItemPayload): Promise<Item> {
+    const body = buildBodyFromPayload(payload);
+    const { data } = await Api.post('/g_itens', body);
+    return extractItemFromResponse(data);
+}
+
+export async function updateItem(id: number, payload: UpdateItemPayload): Promise<Item> {
+    const body = buildBodyFromPayload(payload);
+    const { data } = await Api.put(`/g_itens/${id}`, body);
+    return extractItemFromResponse(data);
+}
+
+export async function deleteItem(id: number): Promise<void> {
+    await Api.delete(`/g_itens/${id}`);
+}
+
+/**
+ * GET /g_itens/:id  -> busca um item específico
+ */
+export async function fetchItem(id: number): Promise<Item> {
+    const { data } = await Api.get(`/g_itens/${id}`);
+
+    return extractItemFromResponse(data);
 }
