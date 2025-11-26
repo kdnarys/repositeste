@@ -1,21 +1,13 @@
 // src/app/(contratos)/itens/components/itens-list.tsx
-"use client";
+'use client';
 
-import { Pencil, Trash2 } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { Pencil, Trash2 } from 'lucide-react';
 
-import type { Item } from "@/services/itens";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import DeleteConfirmation from "@/components/sweetalert2/delete-confirmation";
-
-type ItensListProps = {
-    itens: Item[];
-    loading: boolean;
-    deletingId: number | null;
-    onEdit?: (item: Item) => void;             // agora é opcional
-    onDelete: (item: Item) => void | Promise<void>;
-};
+import type { Item } from '@/services/itens';
+import type { ItensListProps } from '@/@types/TItens';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import DeleteConfirmation from '@/components/sweetalert2/delete-confirmation';
 
 export function ItensList({
     itens,
@@ -24,15 +16,12 @@ export function ItensList({
     onEdit,
     onDelete,
 }: ItensListProps) {
-    const router = useRouter();
-
     const handleEditClick = (item: Item) => {
-        // se quiser ainda reaproveitar o callback (ex: log, analytics, etc.)
         if (onEdit) {
             onEdit(item);
         }
-
-        // navega pra tela de edição com o ID do item
+        // se quiser voltar a redirecionar em algum cenário:
+        // router.push(`/contratos/itens/${item.id}`);
     };
 
     return (
@@ -67,21 +56,20 @@ export function ItensList({
                                         <td className="py-2 pr-4">
                                             {item.valorDiaria != null
                                                 ? `R$ ${item.valorDiaria.toFixed(2)}`
-                                                : "-"}
+                                                : '-'}
                                         </td>
                                         <td className="py-2 pr-4">
                                             {item.valorSemanal != null
                                                 ? `R$ ${item.valorSemanal.toFixed(2)}`
-                                                : "-"}
+                                                : '-'}
                                         </td>
                                         <td className="py-2 pr-4">
                                             {item.valorMensal != null
                                                 ? `R$ ${item.valorMensal.toFixed(2)}`
-                                                : "-"}
+                                                : '-'}
                                         </td>
                                         <td className="py-2 pl-4">
                                             <div className="flex justify-end gap-2">
-                                                {/* EDITAR → navega para /contratos/itens/[id] */}
                                                 <Button
                                                     type="button"
                                                     variant="outline"
@@ -93,7 +81,6 @@ export function ItensList({
                                                     Editar
                                                 </Button>
 
-                                                {/* EXCLUIR → modal de confirmação + callback onDelete */}
                                                 <DeleteConfirmation
                                                     title="Excluir item"
                                                     text={`Tem certeza que deseja excluir o item "${item.descricao}"? Essa ação não poderá ser desfeita.`}
@@ -107,7 +94,7 @@ export function ItensList({
                                                             disabled={deletingId === item.id}
                                                         >
                                                             <Trash2 className="w-3 h-3 mr-1" />
-                                                            {deletingId === item.id ? "Excluindo..." : "Excluir"}
+                                                            {deletingId === item.id ? 'Excluindo...' : 'Excluir'}
                                                         </Button>
                                                     }
                                                 />

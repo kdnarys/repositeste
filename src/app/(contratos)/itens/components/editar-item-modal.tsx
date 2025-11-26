@@ -1,6 +1,7 @@
-"use client";
+// src/app/(contratos)/itens/components/editar-item-modal.tsx
+'use client';
 
-import { useEffect, useState } from "react";
+import { useEffect, useState } from 'react';
 
 import {
     Dialog,
@@ -8,21 +9,12 @@ import {
     DialogHeader,
     DialogTitle,
     DialogDescription,
-} from "@/components/ui/dialog";
+} from '@/components/ui/dialog';
 
-import { ItemForm } from "./item-form";
-import type { Item, CreateItemPayload } from "@/services/itens";
-import { useToast } from "@/hooks/use-toast";
-
-type EditarItemModalProps = {
-    open: boolean;
-    item: Item | null;
-    saving: boolean;
-    deleting: boolean;
-    onClose: () => void;
-    onSubmit: (payload: CreateItemPayload) => Promise<void>;
-    onDelete: () => Promise<void>;
-};
+import { ItemForm } from './item-form';
+import type { CreateItemPayload } from '@/services/itens';
+import type { EditarItemModalProps } from '@/@types/TItens';
+import { useToast } from '@/hooks/use-toast';
 
 export default function EditarItemModal({
     open,
@@ -35,49 +27,50 @@ export default function EditarItemModal({
 }: EditarItemModalProps) {
     const { toastError } = useToast();
 
-    const [name, setName] = useState("");
-    const [description, setDescription] = useState("");
-    const [dailyPrice, setDailyPrice] = useState<number | "">("");
-    const [weeklyPrice, setWeeklyPrice] = useState<number | "">("");
-    const [monthlyPrice, setMonthlyPrice] = useState<number | "">("");
+    const [name, setName] = useState('');
+    const [description, setDescription] = useState('');
+    const [dailyPrice, setDailyPrice] = useState<number | ''>('');
+    const [weeklyPrice, setWeeklyPrice] = useState<number | ''>('');
+    const [monthlyPrice, setMonthlyPrice] = useState<number | ''>('');
 
     // sempre que abrir a modal com um item, sincroniza os campos
     useEffect(() => {
         if (!open || !item) return;
 
         setName(item.descricao);
-        setDescription("");
-        setDailyPrice(item.valorDiaria ?? "");
-        setWeeklyPrice(item.valorSemanal ?? "");
-        setMonthlyPrice(item.valorMensal ?? "");
+        setDescription('');
+        setDailyPrice(item.valorDiaria ?? '');
+        setWeeklyPrice(item.valorSemanal ?? '');
+        setMonthlyPrice(item.valorMensal ?? '');
     }, [open, item]);
 
     const handleClear = () => {
         if (!item) return;
+
         setName(item.descricao);
-        setDescription("");
-        setDailyPrice(item.valorDiaria ?? "");
-        setWeeklyPrice(item.valorSemanal ?? "");
-        setMonthlyPrice(item.valorMensal ?? "");
+        setDescription('');
+        setDailyPrice(item.valorDiaria ?? '');
+        setWeeklyPrice(item.valorSemanal ?? '');
+        setMonthlyPrice(item.valorMensal ?? '');
     };
 
     const handleSubmit = async () => {
         if (!item) return;
 
         const diariaNum = Number(dailyPrice) || 0;
-        const semanalNum = weeklyPrice === "" ? null : Number(weeklyPrice);
-        const mensalNum = monthlyPrice === "" ? null : Number(monthlyPrice);
+        const semanalNum = weeklyPrice === '' ? null : Number(weeklyPrice);
+        const mensalNum = monthlyPrice === '' ? null : Number(monthlyPrice);
 
         if (!name.trim()) {
             toastError({
-                title: "Nome é obrigatório",
+                title: 'Nome é obrigatório',
             });
             return;
         }
 
         if (diariaNum <= 0) {
             toastError({
-                title: "Valor inválido",
+                title: 'Valor inválido',
             });
             return;
         }

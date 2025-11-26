@@ -1,38 +1,15 @@
 // src/app/(contratos)/itens/components/item-form.tsx
-"use client";
+'use client';
 
-import { Package, AlignLeft, DollarSign, Save, Eraser, Trash2 } from "lucide-react";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
-import { Separator } from "@/components/ui/separator";
-import DeleteConfirmation from "@/components/sweetalert2/delete-confirmation";
+import { Package, AlignLeft, DollarSign, Save, Eraser, Trash2 } from 'lucide-react';
 
-type ItemFormMode = "create" | "edit";
-
-type ItemFormProps = {
-    name: string;
-    description: string;
-    dailyPrice: number | "";
-    weeklyPrice: number | "";
-    monthlyPrice: number | "";
-    saving: boolean;
-
-    mode?: ItemFormMode;
-    deleting?: boolean;
-    onDelete?: () => void;
-
-    onChangeName: (value: string) => void;
-    onChangeDescription: (value: string) => void;
-    onChangeDailyPrice: (value: number | "") => void;
-    onChangeWeeklyPrice: (value: number | "") => void;
-    onChangeMonthlyPrice: (value: number | "") => void;
-    onChangeIcon: (value: string) => void;
-
-    onSubmit: () => void;
-    onClear: () => void;
-};
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
+import { Separator } from '@/components/ui/separator';
+import DeleteConfirmation from '@/components/sweetalert2/delete-confirmation';
+import type { ItemFormMode, ItemFormProps } from '@/@types/TItens';
 
 export function ItemForm({
     name,
@@ -41,7 +18,7 @@ export function ItemForm({
     weeklyPrice,
     monthlyPrice,
     saving,
-    mode = "create",
+    mode = 'create',
     deleting,
     onDelete,
     onChangeName,
@@ -54,7 +31,7 @@ export function ItemForm({
     onSubmit,
     onClear,
 }: ItemFormProps) {
-    const isEditMode = mode === "edit";
+    const isEditMode: ItemFormMode = mode === 'edit' ? 'edit' : 'create';
 
     return (
         <div className="space-y-8">
@@ -65,7 +42,7 @@ export function ItemForm({
                         <Package className="w-4 h-4" />
                     </div>
                     <h3 className="font-semibold text-sm text-slate-700 uppercase tracking-wide">
-                        {isEditMode ? "Editar item" : "Identificação"}
+                        {isEditMode === 'edit' ? 'Editar item' : 'Identificação'}
                     </h3>
                 </div>
 
@@ -126,9 +103,9 @@ export function ItemForm({
                             <Input
                                 id="item-price-daily"
                                 type="number"
-                                value={dailyPrice === "" ? "" : String(dailyPrice)}
+                                value={dailyPrice === '' ? '' : String(dailyPrice)}
                                 onChange={(e) =>
-                                    onChangeDailyPrice(e.target.value === "" ? "" : Number(e.target.value))
+                                    onChangeDailyPrice(e.target.value === '' ? '' : Number(e.target.value))
                                 }
                                 placeholder="0,00"
                                 className="h-11 rounded-xl pl-8 font-mono font-medium focus:border-emerald-500/50 focus:ring-emerald-500/20"
@@ -147,9 +124,9 @@ export function ItemForm({
                             <Input
                                 id="item-price-weekly"
                                 type="number"
-                                value={weeklyPrice === "" ? "" : String(weeklyPrice)}
+                                value={weeklyPrice === '' ? '' : String(weeklyPrice)}
                                 onChange={(e) =>
-                                    onChangeWeeklyPrice(e.target.value === "" ? "" : Number(e.target.value))
+                                    onChangeWeeklyPrice(e.target.value === '' ? '' : Number(e.target.value))
                                 }
                                 placeholder="0,00"
                                 className="h-11 rounded-xl pl-8 font-mono font-medium"
@@ -168,9 +145,9 @@ export function ItemForm({
                             <Input
                                 id="item-price-monthly"
                                 type="number"
-                                value={monthlyPrice === "" ? "" : String(monthlyPrice)}
+                                value={monthlyPrice === '' ? '' : String(monthlyPrice)}
                                 onChange={(e) =>
-                                    onChangeMonthlyPrice(e.target.value === "" ? "" : Number(e.target.value))
+                                    onChangeMonthlyPrice(e.target.value === '' ? '' : Number(e.target.value))
                                 }
                                 placeholder="0,00"
                                 className="h-11 rounded-xl pl-8 font-mono font-medium"
@@ -185,10 +162,26 @@ export function ItemForm({
             {/* Ações */}
             <div className="flex items-center justify-between gap-4 pt-2">
                 {/* Botão excluir apenas no modo edição, com modal de confirmação */}
+                {isEditMode === 'edit' && onDelete && (
+                    <DeleteConfirmation
+                        title="Excluir item"
+                        text="Tem certeza que deseja excluir este item? Essa ação não poderá ser desfeita."
+                        onConfirm={onDelete}
+                        trigger={
+                            <Button
+                                type="button"
+                                variant="outline"
+                                className="h-11 rounded-xl gap-2 px-6 border-red-200 text-red-600 hover:bg-red-50"
+                                disabled={saving || deleting}
+                            >
+                                <Trash2 className="w-4 h-4" />
+                                {deleting ? 'Excluindo...' : 'Excluir'}
+                            </Button>
+                        }
+                    />
+                )}
 
-              
-
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3 ml-auto">
                     <Button
                         variant="outline"
                         type="button"
@@ -206,11 +199,7 @@ export function ItemForm({
                         className="h-11 rounded-xl gap-2 px-8 font-semibold shadow-sm transition-all hover:shadow-md"
                     >
                         <Save className="w-4 h-4" />
-                        {saving
-                            ? "Salvando..."
-                            : isEditMode
-                                ? "Salvar alterações"
-                                : "Cadastrar Item"}
+                        {saving ? 'Salvando...' : isEditMode === 'edit' ? 'Salvar alterações' : 'Cadastrar Item'}
                     </Button>
                 </div>
             </div>
