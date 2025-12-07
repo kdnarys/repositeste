@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Search, Trash2, Phone, MapPin, MessageCircle, User } from "lucide-react";
-import { deleteCliente, type Cliente } from "@/services/clientes";
+import { Search, Trash2, Phone, MapPin, MessageCircle } from "lucide-react";
+import type { Cliente } from "@/services/clientes";
 import { useToast } from "@/hooks/use-toast";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -23,28 +23,28 @@ import {
 type Props = {
     clientes: Cliente[];
     loading: boolean;
-    onRefresh?: () => void; // Callback para recarregar a lista
+    onDelete?: (id: number) => Promise<void> | void; // vem do hook
 };
 
-export function ClienteList({ clientes, loading, onRefresh }: Props) {
+export function ClienteList({ clientes, loading, onDelete }: Props) {
     const { toastSuccess, toastError } = useToast();
     const [search, setSearch] = useState("");
     const [clienteToDelete, setClienteToDelete] = useState<Cliente | null>(null);
     const [deleting, setDeleting] = useState(false);
 
-    // Filtro local simples
-    const filteredClientes = clientes.filter(c =>
-        c.nome.toLowerCase().includes(search.toLowerCase()) ||
-        c.cpf?.includes(search)
+    const filteredClientes = clientes.filter(
+        (c) =>
+            c.nome.toLowerCase().includes(search.toLowerCase()) ||
+            c.cpf?.includes(search),
     );
 
     const handleDelete = async () => {
-        if (!clienteToDelete) return;
+        if (!clienteToDelete || !onDelete) return;
+
         setDeleting(true);
         try {
-            await deleteCliente(clienteToDelete.id);
+            await onDelete(clienteToDelete.id); // <- aqui entra o remove do hook
             toastSuccess({ title: "Cliente excluído com sucesso." });
-            if (onRefresh) onRefresh();
         } catch (error) {
             toastError({ title: "Erro ao excluir", description: "Tente novamente." });
         } finally {
@@ -53,7 +53,6 @@ export function ClienteList({ clientes, loading, onRefresh }: Props) {
         }
     };
 
-    // Helper para Avatar
     const getInitials = (name: string) => name.substring(0, 2).toUpperCase();
 
     return (
@@ -80,14 +79,20 @@ export function ClienteList({ clientes, loading, onRefresh }: Props) {
                 </CardHeader>
                 <CardContent>
                     {loading ? (
-                        <div className="text-center py-10 text-muted-foreground">Carregando clientes...</div>
+                        <div className="text-center py-10 text-muted-foreground">
+                            Carregando clientes...
+                        </div>
                     ) : filteredClientes.length === 0 ? (
-                        <div className="text-center py-10 text-muted-foreground">Nenhum cliente encontrado.</div>
+                        <div className="text-center py-10 text-muted-foreground">
+                            Nenhum cliente encontrado.
+                        </div>
                     ) : (
                         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                            {filteredClientes.map(c => (
-                                <div key={c.id} className="group relative flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 transition-all hover:shadow-md hover:border-primary/20">
-
+                            {filteredClientes.map((c) => (
+                                <div
+                                    key={c.id}
+                                    className="group relative flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 transition-all hover:shadow-md hover:border-primary/20"
+                                >
                                     {/* Header do Card */}
                                     <div className="flex items-start justify-between gap-3">
                                         <div className="flex items-center gap-3">
@@ -97,8 +102,15 @@ export function ClienteList({ clientes, loading, onRefresh }: Props) {
                                                 </AvatarFallback>
                                             </Avatar>
                                             <div>
-                                                <p className="font-semibold text-slate-800 leading-tight line-clamp-1" title={c.nome}>{c.nome}</p>
-                                                <p className="text-xs text-slate-500 font-mono mt-0.5">{c.cpfFormatado || "CPF n/d"}</p>
+                                                <p
+                                                    className="font-semibold text-slate-800 leading-tight line-clamp-1"
+                                                    title={c.nome}
+                                                >
+                                                    {c.nome}
+                                                </p>
+                                                <p className="text-xs text-slate-500 font-mono mt-0.5">
+                                                    {c.cpfFormatado || "CPF n/d"}
+                                                </p>
                                             </div>
                                         </div>
 
@@ -121,9 +133,8 @@ export function ClienteList({ clientes, loading, onRefresh }: Props) {
                                             <div className="flex items-center gap-2">
                                                 <Phone className="h-3.5 w-3.5 text-slate-400" />
                                                 <span>{c.telefoneFormatado}</span>
-                                                {/* Link Whatsapp Opcional */}
                                                 <a
-                                                    href={`https://wa.me/55${c.telefone?.replace(/\D/g, '')}`}
+                                                    href={`https://wa.me/55${c.telefone?.replace(/\D/g, "")}`}
                                                     target="_blank"
                                                     rel="noreferrer"
                                                     className="ml-auto text-green-600 hover:text-green-700"
@@ -136,7 +147,11 @@ export function ClienteList({ clientes, loading, onRefresh }: Props) {
                                             <MapPin className="h-3.5 w-3.5 text-slate-400 shrink-0 mt-0.5" />
                                             <span className="line-clamp-2">
                                                 {c.enderecoResidencial || "Endereço não informado"}
-                                                {c.bairroDescricao && <span className="font-medium text-slate-700">, {c.bairroDescricao}</span>}
+                                                {c.bairroDescricao && (
+                                                    <span className="font-medium text-slate-700">
+                                                        , {c.bairroDescricao}
+                                                    </span>
+                                                )}
                                             </span>
                                         </div>
                                     </div>
@@ -148,21 +163,30 @@ export function ClienteList({ clientes, loading, onRefresh }: Props) {
             </Card>
 
             {/* Dialogo de Exclusão */}
-            <AlertDialog open={!!clienteToDelete} onOpenChange={(open) => !open && setClienteToDelete(null)}>
+            <AlertDialog
+                open={!!clienteToDelete}
+                onOpenChange={(open) => !open && !deleting && setClienteToDelete(null)}
+            >
                 <AlertDialogContent>
                     <AlertDialogHeader>
                         <AlertDialogTitle>Excluir Cliente?</AlertDialogTitle>
                         <AlertDialogDescription>
-                            Você tem certeza que deseja excluir <strong>{clienteToDelete?.nome}</strong>?
-                            Esta ação não pode ser desfeita e removerá o cliente do sistema.
+                            Você tem certeza que deseja excluir{" "}
+                            <strong>{clienteToDelete?.nome}</strong>? Esta ação não pode ser
+                            desfeita e removerá o cliente do sistema.
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                        <AlertDialogCancel disabled={deleting}>Cancelar</AlertDialogCancel>
+                        <AlertDialogCancel disabled={deleting}>
+                            Cancelar
+                        </AlertDialogCancel>
                         <AlertDialogAction
-                            onClick={(e) => { e.preventDefault(); handleDelete(); }}
+                            onClick={(e) => {
+                                e.preventDefault();
+                                void handleDelete();
+                            }}
                             className="bg-red-600 hover:bg-red-700 text-white"
-                            disabled={deleting}
+                            disabled={deleting || !onDelete}
                         >
                             {deleting ? "Excluindo..." : "Sim, Excluir"}
                         </AlertDialogAction>
