@@ -1,20 +1,21 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import "./globals.css";
+// src/app/layout.tsx
+import './globals.css';
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
+import type { Metadata } from 'next';
+import { Poppins } from 'next/font/google';
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+import { AuthProvider } from '@/components/auth/auth-provider';
+import { ProtectedLayout } from '@/components/protected-layout';
+import { ReactQueryProvider } from '@/components/react-query-provider';
+
+const poppins = Poppins({
+  variable: '--font-poppins',
+  subsets: ['latin'],
+  weight: ['300', '400', '500', '600', '700'],
 });
 
 export const metadata: Metadata = {
-  title: "Sistema de Locações",
-  description: "Gestão de contratos de locação",
+  title: 'Locações - Painel',
 };
 
 export default function RootLayout({
@@ -24,8 +25,12 @@ export default function RootLayout({
 }) {
   return (
     <html lang="pt-BR">
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
-        {children}
+      <body className={poppins.variable}>
+        <AuthProvider>
+          <ReactQueryProvider>
+            <ProtectedLayout>{children}</ProtectedLayout>
+          </ReactQueryProvider>
+        </AuthProvider>
       </body>
     </html>
   );
