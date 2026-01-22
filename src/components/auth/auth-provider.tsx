@@ -10,7 +10,7 @@ import {
     useState,
 } from 'react';
 
-import { Api } from '@/services/api';
+import { authenticate } from '@/usuariosmock/usuarios';
 import {
     AuthUser,
     clearAuth,
@@ -46,17 +46,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     const login = useCallback(
         async ({ email, password }: LoginPayload) => {
-            // backend espera: { "auth": { "email": "...", "password": "..." } }
-            const { data } = await Api.post('/login', {
-                auth: { email, password },
-            });
-
-            const token: string | undefined = data?.access_token;
-            const userFromApi: AuthUser | undefined = data?.user;
-
-            if (!token || !userFromApi) {
-                throw new Error('Resposta de login inválida');
-            }
+            const { token, user: userFromApi } = await authenticate({ email, password });
 
             setAuth(token, userFromApi);
             setUser(userFromApi);
@@ -67,15 +57,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     );
 
     const logout = useCallback(async () => {
-        try {
-            await Api.post('/logout');
-        } catch {
-            // ignora, logout é best-effort
-        } finally {
-            clearAuth();
-            setUser(null);
-            router.replace('/login');
-        }
+        clearAuth();
+        setUser(null);
+        router.replace('/login');
     }, [router]);
 
     return (
