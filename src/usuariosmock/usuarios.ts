@@ -20,7 +20,7 @@ const users: Array<AuthUser & { password: string }> = [
     updated_at: new Date().toISOString(),
   },
 ];
-
+// Função mock de autenticação
 export async function authenticate({ email, password }: Credentials) {
   // Simula atraso de rede
   await new Promise((res) => setTimeout(res, 200));
