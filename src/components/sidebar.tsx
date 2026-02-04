@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { ChartBar } from "lucide-react";
 
 const menuItems = [
     {
@@ -23,6 +24,11 @@ const menuItems = [
                 />
             </svg>
         ),
+    },
+    {
+        name: "Dashboard 2",
+        href: "/dashboard2",
+        icon: <ChartBar className="h-6 w-6" />,
     },
     {
         name: "Contratos",
